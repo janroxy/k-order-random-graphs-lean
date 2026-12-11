@@ -37,14 +37,14 @@ related_formalizations: []
 
 status:
   scope: >-
-    Statements are being proved one by one; this field is updated as proofs land.
-    The asymptotic results of the paper (law of large numbers, central limit
+    All sixteen exact finite statements of Challenge.lean are proved in
+    Solution.lean, with the proofs in the KOrderRandomGraphs library. The asymptotic results of the paper (law of large numbers, central limit
     theorem, transfer principle) and the orbit counts of its Tables 2 and 3 are
     not formalized; the counts are certified by an exhaustive enumeration script
     in the paper's repository.
-  sorry_count: 16
+  sorry_count: 0
   sorry_in_definitions: 0
-  axioms: []
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
 
 automation:
   methods:
@@ -53,7 +53,7 @@ automation:
       framework: "Claude Code"
       tool_setup: "AI-assisted statement drafting and proof writing, checked by GitHub Actions"
       cost:
-        wall_time: "in progress"
+        wall_time: "one working day (2026-12-11)"
         spend_usd: "subscription-based"
         hardware: "API-only"
       prompting_notes: "Statements reviewed and approved by the author before proofs"
@@ -65,6 +65,8 @@ fidelity:
     Statements are proved for an arbitrary finite ground set E instead of the edge
     set of K_n, which includes the paper's setting. Submodularity is stated in its
     lattice form, which is equivalent to the paper's diminishing-returns form.
+    The Shapley identity keeps the paper's normalization f(∅) = 0 as a hypothesis,
+    although the proof does not need it.
 
 review:
   status: "self-assessed"
@@ -75,10 +77,69 @@ review:
 alignment:
   namespace: "KOrderRandomGraphs"
   statements:
-    - source: "Paper 1, Sections 2, 3, 5 and 6 (see the docstring of each declaration)"
+    - source: "Paper 1, Section 2.2, Möbius inversion formula"
       lean: "KOrderRandomGraphs.mobius_inversion"
       module: "Challenge"
-      status: "partial"
-      note: "One entry per declaration will be added as proofs land."
+      status: "proved"
+    - source: "Paper 1, Section 2.2, uniqueness of the Möbius coefficients"
+      lean: "KOrderRandomGraphs.mobius_unique"
+      module: "Challenge"
+      status: "proved"
+    - source: "Paper 1, Section 2.3, Gibbs representation of full-support laws"
+      lean: "KOrderRandomGraphs.gibbs_representation"
+      module: "Challenge"
+      status: "proved"
+    - source: "Paper 1, Proposition 2.2"
+      lean: "KOrderRandomGraphs.hasOrderAtMost_one_iff_independent"
+      module: "Challenge"
+      status: "proved"
+    - source: "Paper 1, Lemma 3.2"
+      lean: "KOrderRandomGraphs.isInvariant_iff_mobius"
+      module: "Challenge"
+      status: "proved"
+    - source: "Paper 1, Theorem 3.8"
+      lean: "KOrderRandomGraphs.isInvariant_top_iff"
+      module: "Challenge"
+      status: "proved"
+    - source: "Paper 1, Lemma 3.7"
+      lean: "KOrderRandomGraphs.edgeExchangeable_collapse"
+      module: "Challenge"
+      status: "proved"
+    - source: "Paper 1, Theorem 3.11, first part"
+      lean: "KOrderRandomGraphs.isSubmodular_iff_fkgLattice"
+      module: "Challenge"
+      status: "proved"
+    - source: "Paper 1, Theorem 3.11"
+      lean: "KOrderRandomGraphs.fkg_positive_association"
+      module: "Challenge"
+      status: "proved"
+    - source: "Paper 1, Proposition 3.10"
+      lean: "KOrderRandomGraphs.isSubmodular_symmetric_iff"
+      module: "Challenge"
+      status: "proved"
+    - source: "Paper 1, Theorem 5.3"
+      lean: "KOrderRandomGraphs.shapley_eq_sum_mobius"
+      module: "Challenge"
+      status: "proved"
+    - source: "Paper 1, Theorem 6.1"
+      lean: "KOrderRandomGraphs.mixture_representation"
+      module: "Challenge"
+      status: "proved"
+    - source: "Paper 1, Theorem 6.2, forward differences"
+      lean: "KOrderRandomGraphs.mobius_ofCard"
+      module: "Challenge"
+      status: "proved"
+    - source: "Paper 1, Theorem 6.2, polynomial order"
+      lean: "KOrderRandomGraphs.hasOrderAtMost_ofCard_iff"
+      module: "Challenge"
+      status: "proved"
+    - source: "Paper 1, Proposition 6.3, item 3"
+      lean: "KOrderRandomGraphs.edge_covariance"
+      module: "Challenge"
+      status: "proved"
+    - source: "Paper 1, Theorem 6.10"
+      lean: "KOrderRandomGraphs.conditional_odds"
+      module: "Challenge"
+      status: "proved"
 
 acknowledgements: "Mathlib; the Palomar template."

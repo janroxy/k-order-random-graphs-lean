@@ -11,8 +11,8 @@ is the edge set of the complete graph `K_n`.
 
 ## Status
 
-The statements are fixed and proofs are being added one at a time. See
-`formalization.yaml` for the current count of open proofs.
+All sixteen statements are proved, with no `sorry` outside `Challenge.lean`. The
+GitHub Actions build and the Comparator check (statements against proofs) pass.
 
 | Paper | Lean declaration |
 |---|---|
