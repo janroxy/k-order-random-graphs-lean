@@ -20,8 +20,8 @@ theorem card_permSet (σ : Equiv.Perm E) (S : Finset E) : (permSet σ S).card = 
 theorem sum_powerset_permSet (σ : Equiv.Perm E) (S : Finset E) (g : Finset E → ℝ) :
     ∑ R ∈ (permSet σ S).powerset, g R = ∑ R ∈ S.powerset, g (permSet σ R) := by
   unfold permSet
-  rw [powerset_map, sum_map]
-  rfl
+  simp only [map_eq_image, Equiv.coe_toEmbedding]
+  rw [powerset_image, sum_image (fun A _ B _ h => Finset.image_injective σ.injective h)]
 
 theorem mobius_permSet (f : Finset E → ℝ) (σ : Equiv.Perm E) (T : Finset E) :
     mobius f (permSet σ T) = mobius (fun R => f (permSet σ R)) T := by
@@ -59,6 +59,7 @@ theorem isInvariant_top_iff' (f : Finset E → ℝ) :
     classical
     refine ⟨fun s => if h : ∃ T : Finset E, T.card = s then f h.choose else 0, fun S => ?_⟩
     have h : ∃ T : Finset E, T.card = S.card := ⟨S, rfl⟩
+    beta_reduce
     rw [dif_pos h]
     obtain ⟨σ, hσ⟩ := exists_perm_permSet_eq h.choose_spec
     rw [← hσ, hf σ (Subgroup.mem_top σ)]

@@ -5,3 +5,4 @@ public import KOrderRandomGraphs.Mobius
 public import KOrderRandomGraphs.Gibbs
 public import KOrderRandomGraphs.Symmetry
 public import KOrderRandomGraphs.Submodular
+public import KOrderRandomGraphs.Shapley

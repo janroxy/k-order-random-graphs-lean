@@ -5,6 +5,8 @@ public import Mathlib.Data.Fintype.Perm
 public import Mathlib.GroupTheory.Perm.Basic
 public import Mathlib.Algebra.Group.Subgroup.Basic
 public import Mathlib.Data.Nat.Choose.Sum
+public import Mathlib.Algebra.BigOperators.Field
+public import Mathlib.Logic.Equiv.Fintype
 
 public section
 

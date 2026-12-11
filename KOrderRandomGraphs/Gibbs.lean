@@ -95,7 +95,8 @@ theorem eq_sum_of_hasOrderAtMost_one (f : Finset E → ℝ) (hf : f ∅ = 0)
     (h : HasOrderAtMost f 1) (S : Finset E) :
     f S = ∑ e ∈ S, mobius f {e} := by
   rw [mobius_inversion' f S]
-  have hsub : powersetCard 1 S ⊆ S.powerset := powersetCard_subset_powerset
+  have hsub : powersetCard 1 S ⊆ S.powerset :=
+    fun T hT => mem_powerset.2 (mem_powersetCard.1 hT).1
   rw [← sum_subset hsub]
   · rw [powersetCard_one, sum_map]
     rfl
