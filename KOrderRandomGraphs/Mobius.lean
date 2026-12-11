@@ -75,10 +75,10 @@ theorem sum_interval_neg_one_pow_top {R S : Finset E} (h : R ⊆ S) :
       exact this.2 hx
     · intro T hT
       simp only [mem_filter, mem_powerset] at hT
-      exact sdiff_sdiff_eq_self hT.1
+      exact Finset.sdiff_sdiff_eq_self hT.1
     · intro U hU
       simp only [mem_powerset] at hU
-      exact sdiff_sdiff_eq_self (hU.trans sdiff_subset)
+      exact Finset.sdiff_sdiff_eq_self (hU.trans sdiff_subset)
     · intro T hT
       simp only [mem_filter, mem_powerset] at hT
       rw [card_sdiff_of_subset hT.1]
