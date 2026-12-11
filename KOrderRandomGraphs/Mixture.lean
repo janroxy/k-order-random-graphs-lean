@@ -158,7 +158,7 @@ theorem card_eq_sum_indicator (S : Finset E) :
   rw [sum_boole, filter_mem_eq_inter, univ_inter]
 
 theorem expect_card (φ : ℕ → ℝ) (e : E) :
-    expect (ofCard φ) (fun S => (S.card : ℝ)) =
+    expect (ofCard (E := E) φ) (fun S => (S.card : ℝ)) =
       (Fintype.card E : ℝ) * expect (ofCard φ) (fun S => if e ∈ S then (1 : ℝ) else 0) := by
   simp_rw [card_eq_sum_indicator]
   rw [expect_sum]
@@ -166,7 +166,7 @@ theorem expect_card (φ : ℕ → ℝ) (e : E) :
   simp
 
 theorem expect_card_sq (φ : ℕ → ℝ) (e e' : E) (hne : e ≠ e') :
-    expect (ofCard φ) (fun S => (S.card : ℝ) ^ 2) =
+    expect (ofCard (E := E) φ) (fun S => (S.card : ℝ) ^ 2) =
       (Fintype.card E : ℝ) * expect (ofCard φ) (fun S => if e ∈ S then (1 : ℝ) else 0) +
         (Fintype.card E : ℝ) * ((Fintype.card E : ℝ) - 1) *
           expect (ofCard φ) (fun S => if e ∈ S ∧ e' ∈ S then (1 : ℝ) else 0) := by
