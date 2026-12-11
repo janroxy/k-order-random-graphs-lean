@@ -1,0 +1,42 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "KOrderRandomGraphs.mobius_inversion",
+    "KOrderRandomGraphs.mobius_unique",
+    "KOrderRandomGraphs.gibbs_representation",
+    "KOrderRandomGraphs.hasOrderAtMost_one_iff_independent",
+    "KOrderRandomGraphs.isInvariant_iff_mobius",
+    "KOrderRandomGraphs.isInvariant_top_iff",
+    "KOrderRandomGraphs.edgeExchangeable_collapse",
+    "KOrderRandomGraphs.isSubmodular_iff_fkgLattice",
+    "KOrderRandomGraphs.fkg_positive_association",
+    "KOrderRandomGraphs.isSubmodular_symmetric_iff",
+    "KOrderRandomGraphs.shapley_eq_sum_mobius",
+    "KOrderRandomGraphs.mixture_representation",
+    "KOrderRandomGraphs.mobius_ofCard",
+    "KOrderRandomGraphs.hasOrderAtMost_ofCard_iff",
+    "KOrderRandomGraphs.edge_covariance",
+    "KOrderRandomGraphs.conditional_odds"
+  ],
+  "definition_names": [
+    "KOrderRandomGraphs.mobius",
+    "KOrderRandomGraphs.HasOrderAtMost",
+    "KOrderRandomGraphs.partitionFunction",
+    "KOrderRandomGraphs.gibbs",
+    "KOrderRandomGraphs.permSet",
+    "KOrderRandomGraphs.IsInvariant",
+    "KOrderRandomGraphs.IsSubmodular",
+    "KOrderRandomGraphs.predecessors",
+    "KOrderRandomGraphs.shapley",
+    "KOrderRandomGraphs.ofCard",
+    "KOrderRandomGraphs.sizeWeight",
+    "KOrderRandomGraphs.expect"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

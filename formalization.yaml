@@ -1,0 +1,84 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "k-Order Random Graphs: exact finite results"
+  description: >-
+    Formalization of the exact finite results on k-order random graphs: Gibbs
+    measures of set functions on the Boolean lattice of edge subsets, organized by
+    the order of their Möbius inversion. Covers Möbius inversion and the Gibbs
+    representation of full-support laws, order one as edge independence,
+    invariance of Möbius coefficients under permutation groups, the
+    edge-exchangeable collapse, submodularity as the FKG lattice condition, the
+    Shapley value as a sum of Möbius coefficients, conditional edge odds, and the
+    exact theory of edge-exchangeable models as mixtures of G(n, M).
+  authors:
+    - "Giovanni Rossi"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "Giovanni Rossi"
+
+classification:
+  arxiv: ["math.CO", "math.PR"]
+  msc2020: ["05C80", "06A07", "91A12"]
+
+sources:
+  - title: "k-Order Random Graphs: Interactions among Edge Subsets via Möbius Inversion and Symmetry Orbits"
+    authors:
+      - "Giovanni Rossi"
+    id: "https://github.com/janroxy/k-order-random-graph"
+    type: "paper"
+    location: "https://github.com/janroxy/k-order-random-graph/tree/main/papers/paper-1-k-order-foundations"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    author_endorsement: "participated"
+
+related_formalizations: []
+
+status:
+  scope: >-
+    Statements are being proved one by one; this field is updated as proofs land.
+    The asymptotic results of the paper (law of large numbers, central limit
+    theorem, transfer principle) and the orbit counts of its Tables 2 and 3 are
+    not formalized; the counts are certified by an exhaustive enumeration script
+    in the paper's repository.
+  sorry_count: 16
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["Claude Opus 5.5"]
+      framework: "Claude Code"
+      tool_setup: "AI-assisted statement drafting and proof writing, checked by GitHub Actions"
+      cost:
+        wall_time: "in progress"
+        spend_usd: "subscription-based"
+        hardware: "API-only"
+      prompting_notes: "Statements reviewed and approved by the author before proofs"
+  spend_usd: "subscription-based"
+  notes: "The author approves each statement; proofs are written with an AI agent and checked by Lean and Comparator in CI."
+
+fidelity:
+  divergences: >-
+    Statements are proved for an arbitrary finite ground set E instead of the edge
+    set of K_n, which includes the paper's setting. Submodularity is stated in its
+    lattice form, which is equivalent to the paper's diminishing-returns form.
+
+review:
+  status: "self-assessed"
+  reviewers:
+    - "Giovanni Rossi"
+  notes: "Each formal statement is checked against the paper by the author."
+
+alignment:
+  namespace: "KOrderRandomGraphs"
+  statements:
+    - source: "Paper 1, Sections 2, 3, 5 and 6 (see the docstring of each declaration)"
+      lean: "KOrderRandomGraphs.mobius_inversion"
+      module: "Challenge"
+      status: "partial"
+      note: "One entry per declaration will be added as proofs land."
+
+acknowledgements: "Mathlib; the Palomar template."
