@@ -4,6 +4,7 @@ public import KOrderRandomGraphs.Symmetry
 public import KOrderRandomGraphs.Gibbs
 public import Mathlib.Algebra.Group.ForwardDiff
 public import Mathlib.RingTheory.Polynomial.Pochhammer
+public import Mathlib.Algebra.Polynomial.BigOperators
 
 public section
 
@@ -75,7 +76,7 @@ theorem hasOrderAtMost_ofCard_iff' (φ : ℕ → ℝ) (k : ℕ) :
       refine (Polynomial.natDegree_C_mul_le _ _).trans ?_
       rw [descPochhammer_natDegree]
       exact Nat.lt_succ_iff.mp (mem_range.mp hj)
-    · obtain ⟨S, hS⟩ := (powersetCard_nonempty (s := (univ : Finset E))).2
+    · obtain ⟨S, hS⟩ := (powersetCard_nonempty (n := s) (s := (univ : Finset E))).2
         (by rw [card_univ]; exact hs)
       have hSc := (mem_powersetCard.1 hS).2
       have := hμ S
@@ -156,6 +157,43 @@ theorem card_eq_sum_indicator (S : Finset E) :
     (S.card : ℝ) = ∑ x, if x ∈ S then (1 : ℝ) else 0 := by
   rw [sum_boole, filter_mem_eq_inter, univ_inter]
 
+theorem expect_card (φ : ℕ → ℝ) (e : E) :
+    expect (ofCard φ) (fun S => (S.card : ℝ)) =
+      (Fintype.card E : ℝ) * expect (ofCard φ) (fun S => if e ∈ S then (1 : ℝ) else 0) := by
+  simp_rw [card_eq_sum_indicator]
+  rw [expect_sum]
+  simp_rw [expect_mem φ _ e]
+  simp
+
+theorem expect_card_sq (φ : ℕ → ℝ) (e e' : E) (hne : e ≠ e') :
+    expect (ofCard φ) (fun S => (S.card : ℝ) ^ 2) =
+      (Fintype.card E : ℝ) * expect (ofCard φ) (fun S => if e ∈ S then (1 : ℝ) else 0) +
+        (Fintype.card E : ℝ) * ((Fintype.card E : ℝ) - 1) *
+          expect (ofCard φ) (fun S => if e ∈ S ∧ e' ∈ S then (1 : ℝ) else 0) := by
+  set p1 := expect (ofCard φ) (fun S => if e ∈ S then (1 : ℝ) else 0)
+  set p2 := expect (ofCard φ) (fun S => if e ∈ S ∧ e' ∈ S then (1 : ℝ) else 0)
+  have hxy : ∀ x y : E, expect (ofCard φ) (fun S => if x ∈ S ∧ y ∈ S then (1 : ℝ) else 0) =
+      p2 + if x = y then p1 - p2 else 0 := by
+    intro x y
+    by_cases h : x = y
+    · subst h
+      simp only [and_self, ite_true]
+      rw [expect_mem φ x e]
+      ring
+    · simp only [h, ite_false, add_zero]
+      exact expect_pair φ hne h
+  have hS : ∀ S : Finset E, (S.card : ℝ) ^ 2 =
+      ∑ x, ∑ y, if x ∈ S ∧ y ∈ S then (1 : ℝ) else 0 := by
+    intro S
+    rw [card_eq_sum_indicator, sq, sum_mul_sum]
+    refine sum_congr rfl fun x _ => sum_congr rfl fun y _ => ?_
+    rw [ite_zero_mul_ite_zero, one_mul]
+  simp_rw [hS]
+  rw [expect_sum]
+  simp_rw [expect_sum, hxy, sum_add_distrib, sum_ite_eq, mem_univ, ite_true, sum_const,
+    card_univ, nsmul_eq_mul]
+  ring
+
 theorem edge_covariance' (φ : ℕ → ℝ) (e e' : E) (hne : e ≠ e') :
     let f : Finset E → ℝ := ofCard φ
     let m : ℝ := Fintype.card E
@@ -165,50 +203,13 @@ theorem edge_covariance' (φ : ℕ → ℝ) (e e' : E) (hne : e ≠ e') :
     expect f (fun S => if e ∈ S ∧ e' ∈ S then 1 else 0) - pbar ^ 2 =
       (var - m * pbar * (1 - pbar)) / (m * (m - 1)) := by
   intro f m mean var pbar
-  set p1 := expect f (fun S => if e ∈ S then (1 : ℝ) else 0) with hp1
-  set p2 := expect f (fun S => if e ∈ S ∧ e' ∈ S then (1 : ℝ) else 0) with hp2
   have hm2 : (2 : ℝ) ≤ m := by
     have : 1 < Fintype.card E := Fintype.one_lt_card_iff.2 ⟨e, e', hne⟩
     simp only [m]
     exact_mod_cast this
-  have hmean : mean = m * p1 := by
-    simp only [mean]
-    simp_rw [card_eq_sum_indicator]
-    rw [expect_sum]
-    simp_rw [expect_mem φ _ e]
-    simp [m, p1, f]
-  have hxy : ∀ x y : E, expect f (fun S => if x ∈ S ∧ y ∈ S then (1 : ℝ) else 0) =
-      p2 + if x = y then p1 - p2 else 0 := by
-    intro x y
-    by_cases h : x = y
-    · subst h
-      simp only [and_self, if_true]
-      rw [expect_mem φ x e]
-      ring
-    · simp only [h, if_false, add_zero]
-      exact expect_pair φ hne h
-  have hsq : expect f (fun S => (S.card : ℝ) ^ 2) = m * p1 + m * (m - 1) * p2 := by
-    have : ∀ S : Finset E, (S.card : ℝ) ^ 2 =
-        ∑ x, ∑ y, if x ∈ S ∧ y ∈ S then (1 : ℝ) else 0 := by
-      intro S
-      rw [card_eq_sum_indicator, sq, sum_mul_sum]
-      refine sum_congr rfl fun x _ => sum_congr rfl fun y _ => ?_
-      rw [ite_zero_mul_ite_zero, one_mul]
-    simp_rw [this]
-    rw [expect_sum]
-    simp_rw [expect_sum, hxy, sum_add_distrib, sum_ite_eq, mem_univ, if_true, sum_const,
-      card_univ, nsmul_eq_mul]
-    simp only [m]
-    ring
-  have hvar : var = m * p1 + m * (m - 1) * p2 - (m * p1) ^ 2 := by
-    simp only [var, hsq, hmean]
-  have hpbar : pbar = p1 := by
-    simp only [pbar, hmean]
-    field_simp
-  rw [hvar, hpbar]
   have hm0 : m ≠ 0 := by linarith
   have hm1 : m - 1 ≠ 0 := by linarith
+  simp only [pbar, var, mean, f, m] at hm0 hm1 ⊢
+  rw [expect_card_sq φ e e' hne, expect_card φ e]
   field_simp
   ring
-
-end KOrderRandomGraphs

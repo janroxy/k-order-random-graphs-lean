@@ -86,7 +86,7 @@ theorem second_difference_choose (μ : ℕ → ℝ) (k s : ℕ) :
       ring
     · simp only [zero_add, Nat.choose_one_right]
       push_cast
-      simp
+      try simp
       ring
     · have e1 : (s + 2).choose (i + 2) = s.choose i + 2 * s.choose (i + 1) + s.choose (i + 2) := by
         rw [Nat.choose_succ_succ', Nat.choose_succ_succ', Nat.choose_succ_succ']
