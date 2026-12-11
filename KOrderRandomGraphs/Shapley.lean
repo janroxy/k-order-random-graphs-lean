@@ -1,6 +1,7 @@
 module
 
 public import KOrderRandomGraphs.Gibbs
+public import Mathlib.Algebra.BigOperators.Group.Finset.Powerset
 
 public section
 
@@ -128,16 +129,17 @@ theorem shapley_eq_sum_mobius' (f : Finset E → ℝ) (e : E) :
     have hset : (univ.filter fun σ : E ≃ Fin (Fintype.card E) => R ⊆ predecessors σ e) =
         lastIn (insert e R) e := by
       ext σ
-      simp only [lastIn, mem_filter, mem_univ, true_and, predecessors, mem_insert]
+      simp only [lastIn, mem_filter, mem_univ, true_and]
       constructor
       · intro h x hx hxe
+        rw [mem_insert] at hx
         rcases hx with rfl | hx
         · exact absurd rfl hxe
         · have := h hx
-          simpa using this
+          simpa [predecessors] using this
       · intro h x hx
-        simp only [mem_filter, mem_univ, true_and]
-        exact h x (Or.inr hx) (fun hxe => hR (hxe ▸ hx))
+        simp only [predecessors, mem_filter, mem_univ, true_and]
+        exact h x (mem_insert_of_mem hx) (fun hxe => hR (hxe ▸ hx))
     rw [hset]
     have hm := card_lastIn_mul (insert e R) (mem_insert_self e R)
     have hpos : (0 : ℝ) < ((insert e R).card : ℝ) := by

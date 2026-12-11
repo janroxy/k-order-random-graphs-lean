@@ -6,3 +6,4 @@ public import KOrderRandomGraphs.Gibbs
 public import KOrderRandomGraphs.Symmetry
 public import KOrderRandomGraphs.Submodular
 public import KOrderRandomGraphs.Shapley
+public import KOrderRandomGraphs.Mixture

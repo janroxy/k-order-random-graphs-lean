@@ -81,9 +81,12 @@ theorem second_difference_choose (μ : ℕ → ℝ) (k s : ℕ) :
         if 2 ≤ j then μ j * (s.choose (j - 2) : ℝ) else 0 := by
     intro j _
     rcases j with _ | _ | i
-    · simp
-    · simp only [Nat.choose_one_right]
+    · simp only [Nat.choose_zero_right, Nat.cast_one]
+      simp
+      ring
+    · simp only [zero_add, Nat.choose_one_right]
       push_cast
+      simp
       ring
     · have e1 : (s + 2).choose (i + 2) = s.choose i + 2 * s.choose (i + 1) + s.choose (i + 2) := by
         rw [Nat.choose_succ_succ', Nat.choose_succ_succ', Nat.choose_succ_succ']
@@ -130,7 +133,7 @@ theorem isSubmodular_ofCard_iff (ψ : ℕ → ℝ) :
       ∀ s : ℕ, s + 2 ≤ Fintype.card E → ψ (s + 2) - 2 * ψ (s + 1) + ψ s ≤ 0 := by
   constructor
   · intro h s hs
-    obtain ⟨T, hT⟩ := (powersetCard_nonempty (s := (univ : Finset E))).2
+    obtain ⟨T, hT⟩ := (powersetCard_nonempty (n := s + 2) (s := (univ : Finset E))).2
       (by rw [card_univ]; exact hs)
     have hTc := (mem_powersetCard.1 hT).2
     obtain ⟨a, ha, b, hb, hab⟩ := one_lt_card.1 (by omega : 1 < T.card)

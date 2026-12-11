@@ -62,7 +62,8 @@ theorem isInvariant_top_iff' (f : Finset E → ℝ) :
     beta_reduce
     rw [dif_pos h]
     obtain ⟨σ, hσ⟩ := exists_perm_permSet_eq h.choose_spec
-    rw [← hσ, hf σ (Subgroup.mem_top σ)]
+    rw [show f S = f (permSet σ h.choose) from by rw [hσ]]
+    exact hf σ (Subgroup.mem_top σ) _
   · rintro ⟨φ, hφ⟩ σ _ S
     rw [hφ, hφ, card_permSet]
 
