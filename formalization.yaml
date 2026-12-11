@@ -26,7 +26,7 @@ sources:
   - title: "k-Order Random Graphs: Interactions among Edge Subsets via Möbius Inversion and Symmetry Orbits"
     authors:
       - "Giovanni Rossi"
-    id: "https://github.com/janroxy/k-order-random-graph"
+    id: "https://doi.org/10.5281/zenodo.25101146"
     type: "paper"
     location: "https://github.com/janroxy/k-order-random-graph/tree/main/papers/paper-1-k-order-foundations"
     relationship: "formalizes"

@@ -3,8 +3,11 @@
 Lean 4 / Mathlib formalization of the exact finite results of
 
 > G. Rossi, *k-Order Random Graphs: Interactions among Edge Subsets via Möbius
-> Inversion and Symmetry Orbits* (paper and code:
+> Inversion and Symmetry Orbits*, Version 1, December 2026,
+> [doi:10.5281/zenodo.25101146](https://doi.org/10.5281/zenodo.25101146) (paper and code:
 > [janroxy/k-order-random-graph](https://github.com/janroxy/k-order-random-graph)).
+
+The Zenodo record archives this formalization together with the paper and its scripts.
 
 The statements are proved for an arbitrary finite ground set `E`; in the paper `E`
 is the edge set of the complete graph `K_n`.
