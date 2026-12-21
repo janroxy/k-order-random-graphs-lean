@@ -73,6 +73,42 @@ of the marginal contribution of `e` to the set of its predecessors. -/
 @[expose] noncomputable def expect (f : Finset E → ℝ) (g : Finset E → ℝ) : ℝ :=
   ∑ S : Finset E, gibbs f S * g S
 
+open Classical in
+/-- The orbit of a subset `T` under a group `G` of permutations of `E`. -/
+@[expose] noncomputable def orbit (G : Subgroup (Equiv.Perm E)) (T : Finset E) :
+    Finset (Finset E) :=
+  univ.filter fun T' => ∃ σ ∈ G, permSet σ T = T'
+
+/-- The `G`-orbits of the subsets of `E` with between `1` and `k` elements (the paper's
+`Ω_1(G) ∪ ⋯ ∪ Ω_k(G)`). -/
+@[expose] noncomputable def orbitsUpTo (G : Subgroup (Equiv.Perm E)) (k : ℕ) :
+    Finset (Finset (Finset E)) :=
+  (univ.filter fun T : Finset E => 1 ≤ T.card ∧ T.card ≤ k).image (orbit G)
+
+/-- The orbit count `N_O(S)`: the number of members of `O` contained in `S`. -/
+@[expose] def orbitCount (O : Finset (Finset E)) (S : Finset E) : ℝ :=
+  ((O.filter fun T => T ⊆ S).card : ℝ)
+
+/-- The multilinear extension of `f` (the paper's Definition 5.1): the expected value of
+`f(S)` when each `e` is in `S` independently with probability `x e`. -/
+@[expose] noncomputable def multilinearExt (f : Finset E → ℝ) (x : E → ℝ) : ℝ :=
+  ∑ S : Finset E, ((∏ e ∈ S, x e) * ∏ e ∈ univ \ S, (1 - x e)) * f S
+
+/-- The partial derivative of `F` in the coordinate `e` at the point `x`. -/
+@[expose] noncomputable def partialDeriv (e : E) (F : (E → ℝ) → ℝ) (x : E → ℝ) : ℝ :=
+  deriv (fun t => F (Function.update x e t)) (x e)
+
+/-- The mean-field free energy (the paper's Section 4.2):
+`Φ(x) = F(x) + ∑_e (x_e log x_e + (1 - x_e) log (1 - x_e))`, with `F` the multilinear
+extension of `f`. -/
+@[expose] noncomputable def freeEnergy (f : Finset E → ℝ) (x : E → ℝ) : ℝ :=
+  multilinearExt f x - ∑ e, (Real.negMulLog (x e) + Real.negMulLog (1 - x e))
+
+/-- The mean-field map `G(x)_e = ℓ(-∂F/∂x_e (x))`, with `ℓ(t) = (1 + e^{-t})⁻¹`
+(the paper's Proposition 4.3). -/
+@[expose] noncomputable def meanFieldMap (f : Finset E → ℝ) (x : E → ℝ) : E → ℝ :=
+  fun e => (1 + Real.exp (partialDeriv e (multilinearExt f) x))⁻¹
+
 /-! ## Möbius inversion and Gibbs measures (Section 2) -/
 
 /-- Möbius inversion: every set function is the sum of its Möbius coefficients over subsets. -/
@@ -123,6 +159,25 @@ theorem isInvariant_iff_mobius (G : Subgroup (Equiv.Perm E)) (f : Finset E → �
     IsInvariant G f ↔ IsInvariant G (mobius f) := by
   sorry
 
+/-- Dimension of an invariant model class (Proposition 3.3): the normalized `G`-invariant
+functions of order at most `k` are exactly the linear combinations `∑_O μ_O N_O` of the orbit
+counts, over the `G`-orbits `O` of subsets with `1` to `k` elements, and these orbit counts
+are linearly independent, so the class has dimension equal to the number of such orbits. -/
+theorem invariant_dimension (G : Subgroup (Equiv.Perm E)) (k : ℕ) :
+    (∀ f : Finset E → ℝ, (f ∅ = 0 ∧ IsInvariant G f ∧ HasOrderAtMost f k) ↔
+      f ∈ Submodule.span ℝ
+        (Set.range fun O : orbitsUpTo G k => orbitCount (O : Finset (Finset E)))) ∧
+    Module.finrank ℝ (Submodule.span ℝ
+        (Set.range fun O : orbitsUpTo G k => orbitCount (O : Finset (Finset E)))) =
+      (orbitsUpTo G k).card := by
+  sorry
+
+/-- Nested groups give nested model classes (Proposition 3.3, last part): a function invariant
+under `G'` is invariant under every subgroup `G ≤ G'`. -/
+theorem isInvariant_of_le {G G' : Subgroup (Equiv.Perm E)} (h : G ≤ G') (f : Finset E → ℝ)
+    (hf : IsInvariant G' f) : IsInvariant G f := by
+  sorry
+
 /-- Full edge-exchangeability means dependence on the cardinality only (Theorem 3.8). -/
 theorem isInvariant_top_iff (f : Finset E → ℝ) :
     IsInvariant ⊤ f ↔ ∃ φ : ℕ → ℝ, ∀ S, f S = φ S.card := by
@@ -170,11 +225,169 @@ theorem isSubmodular_symmetric_iff (μ : ℕ → ℝ) (k : ℕ) :
         ∑ j ∈ Icc 2 k, μ j * (s.choose (j - 2) : ℝ) ≤ 0 := by
   sorry
 
-/-! ## Shapley values (Section 5) -/
+/-! ## Maximum entropy and the mean-field free energy (Section 4) -/
+
+/-- Maximum entropy (Theorem 4.1, first part): if `f` has order at most `k`, then among all
+probability distributions with the same marginals `P(T ⊆ S)` as `P_f` for `1 ≤ |T| ≤ k`, the
+Gibbs measure `P_f` has the largest entropy, and it is the only one with that entropy. -/
+theorem maxEntropy_gibbs (f : Finset E → ℝ) (k : ℕ) (hf : HasOrderAtMost f k)
+    (P : Finset E → ℝ) (hP0 : ∀ S, 0 ≤ P S) (hP1 : ∑ S, P S = 1)
+    (hmarg : ∀ T : Finset E, 1 ≤ T.card → T.card ≤ k →
+      ∑ S ∈ univ.filter (fun S => T ⊆ S), P S =
+        ∑ S ∈ univ.filter (fun S => T ⊆ S), gibbs f S) :
+    ∑ S, Real.negMulLog (P S) ≤ ∑ S, Real.negMulLog (gibbs f S) ∧
+      (∑ S, Real.negMulLog (P S) = ∑ S, Real.negMulLog (gibbs f S) → P = gibbs f) := by
+  sorry
+
+/-- Maximum entropy (Theorem 4.1, second part): whenever a strictly positive distribution has
+the prescribed marginals for `1 ≤ |T| ≤ k`, some Gibbs measure of order at most `k` has the
+same marginals, so by the first part it is the maximum-entropy distribution. -/
+theorem maxEntropy_exists (k : ℕ) (P : Finset E → ℝ) (hpos : ∀ S, 0 < P S)
+    (hsum : ∑ S, P S = 1) :
+    ∃ f : Finset E → ℝ, HasOrderAtMost f k ∧ ∀ T : Finset E, 1 ≤ T.card → T.card ≤ k →
+      ∑ S ∈ univ.filter (fun S => T ⊆ S), gibbs f S =
+        ∑ S ∈ univ.filter (fun S => T ⊆ S), P S := by
+  sorry
+
+/-- Curvature of the mean-field free energy (Theorem 4.2), for `m = |E| ≤ n² / 2`: if
+`|μ(T)| ≤ C / n^{2(|T| - 1)}` whenever `|T| ≥ 2`, then the Hessian of the multilinear
+extension has spectral norm at most `C' = (√e / 2) C` on `[0,1]^E`; if moreover `C < 4`,
+the Hessian of the free energy is at least `(4 - C') I` on `(0,1)^E` and the free energy has
+a unique minimizer on `[0,1]^E`, which lies in `(0,1)^E`. -/
+theorem meanField_convexity (f : Finset E → ℝ) (n : ℕ) (hn : 2 * Fintype.card E ≤ n ^ 2)
+    (C : ℝ) (hC : 0 ≤ C)
+    (hμ : ∀ T : Finset E, 2 ≤ T.card → |mobius f T| ≤ C / (n : ℝ) ^ (2 * (T.card - 1))) :
+    (∀ x : E → ℝ, (∀ e, 0 ≤ x e ∧ x e ≤ 1) → ∀ v : E → ℝ,
+      |∑ e, ∑ e', v e * partialDeriv e' (partialDeriv e (multilinearExt f)) x * v e'| ≤
+        Real.sqrt (Real.exp 1) / 2 * C * ∑ e, v e ^ 2) ∧
+    (C < 4 →
+      (∀ x : E → ℝ, (∀ e, 0 < x e ∧ x e < 1) → ∀ v : E → ℝ,
+        (4 - Real.sqrt (Real.exp 1) / 2 * C) * ∑ e, v e ^ 2 ≤
+          ∑ e, ∑ e', v e * partialDeriv e' (partialDeriv e (freeEnergy f)) x * v e') ∧
+      ∃ x : E → ℝ, (∀ e, 0 < x e ∧ x e < 1) ∧
+        (∀ y : E → ℝ, (∀ e, 0 ≤ y e ∧ y e ≤ 1) → freeEnergy f x ≤ freeEnergy f y) ∧
+        ∀ z : E → ℝ, (∀ e, 0 ≤ z e ∧ z e ≤ 1) →
+          (∀ y : E → ℝ, (∀ e, 0 ≤ y e ∧ y e ≤ 1) → freeEnergy f z ≤ freeEnergy f y) →
+            z = x) := by
+  sorry
+
+/-- The interaction constant as a row sum (Section 4.2): for each `e`,
+`∑_{e' ≠ e} A_{e,e'} = ∑_{T ∋ e} (|T| - 1) |μ(T)|`, where
+`A_{e,e'} = ∑_{T ⊇ {e, e'}} |μ(T)|`. -/
+theorem sum_interaction (f : Finset E → ℝ) (e : E) :
+    ∑ e' ∈ univ.erase e, ∑ T ∈ univ.filter (fun T => e ∈ T ∧ e' ∈ T), |mobius f T| =
+      ∑ T ∈ univ.filter (fun T => e ∈ T), ((T.card : ℝ) - 1) * |mobius f T| := by
+  sorry
+
+/-- Weak coupling, mean field (Proposition 4.3, item 1): if every row sum
+`∑_{T ∋ e} (|T| - 1) |μ(T)|` is at most `K < 4`, then the Hessian of the multilinear extension
+has spectral norm at most `K` on `[0,1]^E`, the Hessian of the free energy is at least
+`(4 - K) I` on `(0,1)^E`, the mean-field map is a `K/4`-contraction of `[0,1]^E` in the sup
+norm, and the unique minimizer of the free energy on `[0,1]^E` is the unique fixed point of
+the mean-field map there. -/
+theorem dobrushin_meanField (f : Finset E → ℝ) (K : ℝ)
+    (hK : ∀ e, ∑ T ∈ univ.filter (fun T => e ∈ T), ((T.card : ℝ) - 1) * |mobius f T| ≤ K)
+    (hK4 : K < 4) :
+    (∀ x : E → ℝ, (∀ e, 0 ≤ x e ∧ x e ≤ 1) → ∀ v : E → ℝ,
+      |∑ e, ∑ e', v e * partialDeriv e' (partialDeriv e (multilinearExt f)) x * v e'| ≤
+        K * ∑ e, v e ^ 2) ∧
+    (∀ x : E → ℝ, (∀ e, 0 < x e ∧ x e < 1) → ∀ v : E → ℝ,
+      (4 - K) * ∑ e, v e ^ 2 ≤
+        ∑ e, ∑ e', v e * partialDeriv e' (partialDeriv e (freeEnergy f)) x * v e') ∧
+    (∀ x y : E → ℝ, (∀ e, 0 ≤ x e ∧ x e ≤ 1) → (∀ e, 0 ≤ y e ∧ y e ≤ 1) →
+      ‖meanFieldMap f x - meanFieldMap f y‖ ≤ K / 4 * ‖x - y‖) ∧
+    ∃ x : E → ℝ, (∀ e, 0 < x e ∧ x e < 1) ∧
+      (∀ y : E → ℝ, (∀ e, 0 ≤ y e ∧ y e ≤ 1) → freeEnergy f x ≤ freeEnergy f y) ∧
+      (∀ z : E → ℝ, (∀ e, 0 ≤ z e ∧ z e ≤ 1) →
+        (∀ y : E → ℝ, (∀ e, 0 ≤ y e ∧ y e ≤ 1) → freeEnergy f z ≤ freeEnergy f y) →
+          z = x) ∧
+      meanFieldMap f x = x ∧
+      ∀ z : E → ℝ, (∀ e, 0 ≤ z e ∧ z e ≤ 1) → meanFieldMap f z = z → z = x := by
+  sorry
+
+/-- Weak coupling, Dobrushin condition (Proposition 4.3, item 2): changing the state of
+`e' ≠ e` changes the conditional probability of `e` given the other edges by at most
+`A_{e,e'} / 4`, where `A_{e,e'} = ∑_{T ⊇ {e, e'}} |μ(T)|`. -/
+theorem dobrushin_condition (f : Finset E → ℝ) {e e' : E} (hne : e ≠ e') (R : Finset E)
+    (he : e ∉ R) (he' : e' ∉ R) :
+    |gibbs f (insert e (insert e' R)) /
+        (gibbs f (insert e (insert e' R)) + gibbs f (insert e' R)) -
+      gibbs f (insert e R) / (gibbs f (insert e R) + gibbs f R)| ≤
+      (∑ T ∈ univ.filter (fun T => e ∈ T ∧ e' ∈ T), |mobius f T|) / 4 := by
+  sorry
+
+/-- Explicit interaction constant (Corollary 4.4, item 1), for `m = |E| ≤ n² / 2`: if
+`|μ(T)| ≤ C / n^{2(|T| - 1)}` whenever `|T| ≥ 2`, then every row sum
+`∑_{T ∋ e} (|T| - 1) |μ(T)|` is at most `(√e / 2) C`. -/
+theorem interaction_le (f : Finset E → ℝ) (n : ℕ) (hn : 2 * Fintype.card E ≤ n ^ 2)
+    (C : ℝ) (hC : 0 ≤ C)
+    (hμ : ∀ T : Finset E, 2 ≤ T.card → |mobius f T| ≤ C / (n : ℝ) ^ (2 * (T.card - 1)))
+    (e : E) :
+    ∑ T ∈ univ.filter (fun T => e ∈ T), ((T.card : ℝ) - 1) * |mobius f T| ≤
+      Real.sqrt (Real.exp 1) / 2 * C := by
+  sorry
+
+/-! ## Multilinear extensions and Shapley values (Section 5) -/
 
 /-- The Shapley value of `e` is `∑_{T ∋ e} μ(T) / |T|` (Theorem 5.3). -/
 theorem shapley_eq_sum_mobius (f : Finset E → ℝ) (hf : f ∅ = 0) (e : E) :
     shapley f e = ∑ T ∈ univ.filter (fun T : Finset E => e ∈ T), mobius f T / (T.card : ℝ) := by
+  sorry
+
+/-- Shapley value under a transitive symmetry (Corollary 5.4, first part): if `f` is
+normalized and invariant under a group that acts transitively on `E`, as `S_E` and the
+vertex-induced group do, then every element receives the same value `f(E) / |E|`. -/
+theorem shapley_of_transitive (G : Subgroup (Equiv.Perm E))
+    (hG : ∀ e e' : E, ∃ σ ∈ G, σ e = e') (f : Finset E → ℝ) (hf : IsInvariant G f)
+    (h0 : f ∅ = 0) (e : E) :
+    shapley f e = f univ / Fintype.card E := by
+  sorry
+
+/-- Shapley value under full symmetry (Corollary 5.4, second part): if `μ(T) = μ_{|T|}`, then
+`φ_e(f) = ∑_{j ≥ 1} (μ_j / j) C(m - 1, j - 1)`. -/
+theorem shapley_symmetric (f : Finset E → ℝ) (μ : ℕ → ℝ) (hμ : ∀ T, mobius f T = μ T.card)
+    (e : E) :
+    shapley f e = ∑ j ∈ Icc 1 (Fintype.card E),
+      μ j / j * ((Fintype.card E - 1).choose (j - 1) : ℝ) := by
+  sorry
+
+/-- The multilinear extension in Möbius form (Section 5.1):
+`F(x) = ∑_T μ(T) ∏_{e ∈ T} x_e`. -/
+theorem multilinearExt_eq_sum_mobius (f : Finset E → ℝ) (x : E → ℝ) :
+    multilinearExt f x = ∑ T : Finset E, mobius f T * ∏ e ∈ T, x e := by
+  sorry
+
+/-- Hessian structure (Proposition 5.5, general part): the diagonal of the Hessian of the
+multilinear extension vanishes, and its off-diagonal entries are
+`∂²F/∂x_e ∂x_{e'} = ∑_{T ⊇ {e, e'}} μ(T) ∏_{g ∈ T \ {e, e'}} x_g`. -/
+theorem hessian_multilinearExt (f : Finset E → ℝ) (x : E → ℝ) (e e' : E) :
+    partialDeriv e' (partialDeriv e (multilinearExt f)) x =
+      if e = e' then 0 else
+        ∑ T ∈ univ.filter (fun T => e ∈ T ∧ e' ∈ T), mobius f T * ∏ g ∈ T \ {e, e'}, x g := by
+  sorry
+
+/-- Hessian structure (Proposition 5.5, symmetric part): if `μ(T) = μ_{|T|}`, then on the
+diagonal `x = p 1` every off-diagonal entry equals
+`h(p) = ∑_{j ≥ 2} μ_j C(m - 2, j - 2) p^{j - 2}`. -/
+theorem hessian_multilinearExt_symmetric (f : Finset E → ℝ) (μ : ℕ → ℝ)
+    (hμ : ∀ T, mobius f T = μ T.card) (p : ℝ) {e e' : E} (hne : e ≠ e') :
+    partialDeriv e' (partialDeriv e (multilinearExt f)) (fun _ => p) =
+      ∑ j ∈ Icc 2 (Fintype.card E),
+        μ j * ((Fintype.card E - 2).choose (j - 2) : ℝ) * p ^ (j - 2) := by
+  sorry
+
+/-- Spectral curvature decomposition (Theorem 5.6): if `μ(T) = μ_{|T|}`, then at `x = p 1`
+the Hessian has the eigenvector `1` with eigenvalue `(m - 1) h(p)`, and every zero-sum
+vector is an eigenvector with eigenvalue `-h(p)`. -/
+theorem spectral_curvature (f : Finset E → ℝ) (μ : ℕ → ℝ) (hμ : ∀ T, mobius f T = μ T.card)
+    (p : ℝ) (e : E) (v : E → ℝ) :
+    ∑ e', partialDeriv e' (partialDeriv e (multilinearExt f)) (fun _ => p) =
+        ((Fintype.card E : ℝ) - 1) * ∑ j ∈ Icc 2 (Fintype.card E),
+          μ j * ((Fintype.card E - 2).choose (j - 2) : ℝ) * p ^ (j - 2) ∧
+      (∑ e', v e' = 0 →
+        ∑ e', partialDeriv e' (partialDeriv e (multilinearExt f)) (fun _ => p) * v e' =
+          -(∑ j ∈ Icc 2 (Fintype.card E),
+            μ j * ((Fintype.card E - 2).choose (j - 2) : ℝ) * p ^ (j - 2)) * v e) := by
   sorry
 
 /-! ## Edge-exchangeable models and conditional odds (Section 6) -/
@@ -188,6 +401,15 @@ theorem mixture_representation (φ : ℕ → ℝ) (s : ℕ) (hs : s ≤ Fintype.
           ∑ t ∈ range (Fintype.card E + 1), ((Fintype.card E).choose t : ℝ) * Real.exp (-φ t) ∧
       ∀ S : Finset E, S.card = s →
         gibbs (ofCard φ) S = sizeWeight (ofCard (E := E) φ) s / ((Fintype.card E).choose s : ℝ) := by
+  sorry
+
+/-- Exact partition function (Proposition 6.3, item 1): if `μ(T) = μ_{|T|}`, then
+`Z_f = ∑_{s=0}^{m} C(m, s) exp(-∑_{j ≤ s} μ_j C(s, j))`, a sum of `m + 1` terms. -/
+theorem partitionFunction_symmetric (f : Finset E → ℝ) (μ : ℕ → ℝ)
+    (hμ : ∀ T, mobius f T = μ T.card) :
+    partitionFunction f = ∑ s ∈ range (Fintype.card E + 1),
+      ((Fintype.card E).choose s : ℝ) *
+        Real.exp (-∑ j ∈ range (s + 1), μ j * (s.choose j : ℝ)) := by
   sorry
 
 /-- Characterization of fully edge-symmetric laws (Theorem 6.2): a full-support law is

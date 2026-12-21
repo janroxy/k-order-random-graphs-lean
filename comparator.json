@@ -37,7 +37,14 @@
     "KOrderRandomGraphs.shapley",
     "KOrderRandomGraphs.ofCard",
     "KOrderRandomGraphs.sizeWeight",
-    "KOrderRandomGraphs.expect"
+    "KOrderRandomGraphs.expect",
+    "KOrderRandomGraphs.orbit",
+    "KOrderRandomGraphs.orbitsUpTo",
+    "KOrderRandomGraphs.orbitCount",
+    "KOrderRandomGraphs.multilinearExt",
+    "KOrderRandomGraphs.partialDeriv",
+    "KOrderRandomGraphs.freeEnergy",
+    "KOrderRandomGraphs.meanFieldMap"
   ],
   "permitted_axioms": [
     "propext",
