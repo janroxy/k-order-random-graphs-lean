@@ -102,13 +102,21 @@ jobs:
         with:
           build: false
       - name: Build doc-gen4 output
+        id: docgen
+        # doc-gen4 documents every imported Mathlib module and runs out of memory
+        # on the standard 16 GB runner, so a failure here does not fail the job.
+        continue-on-error: true
         working-directory: docbuild
         env:
           MATHLIB_NO_CACHE_ON_UPDATE: "1"
           DISABLE_EQUATIONS: "1"
           DOCGEN_SRC: github
         run: lake build KOrderRandomGraphs:docs
+      - name: Report skipped documentation
+        if: steps.docgen.outcome == 'failure'
+        run: echo "::warning title=API documentation not built::doc-gen4 failed (usually out of memory on this runner); the Lean build and Comparator checks are separate jobs."
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        if: steps.docgen.outcome == 'success'
         with:
           name: api-documentation
           path: docbuild/.lake/build/doc
