@@ -29,8 +29,10 @@ theorem sum_mul_eq_sum_mobius_marg (P f : Finset E → ℝ) :
         refine sum_congr rfl (fun S _ => ?_)
         rw [mobius_inversion' f S, mul_sum]
     _ = ∑ T, ∑ S ∈ univ.filter (fun S => T ⊆ S), P S * mobius f T :=
-        sum_comm' (s := univ) (t := fun S => S.powerset) (t' := univ)
-          (s' := fun T => univ.filter (fun S => T ⊆ S)) (fun S T => by simp)
+        sum_comm' (s := (univ : Finset (Finset E))) (t := fun S : Finset E => S.powerset)
+          (t' := (univ : Finset (Finset E)))
+          (s' := fun T : Finset E => univ.filter (fun S : Finset E => T ⊆ S))
+          (f := fun S T => P S * mobius f T) (fun S T => by simp)
     _ = ∑ T, mobius f T * ∑ S ∈ univ.filter (fun S => T ⊆ S), P S := by
         refine sum_congr rfl (fun T _ => ?_)
         rw [mul_sum]
@@ -120,10 +122,7 @@ theorem maxEntropy_gibbs' (f : Finset E → ℝ) (k : ℕ) (hf : HasOrderAtMost 
     rw [hGG, key P hP1, key (gibbs f) (sum_gibbs f), hG]
   refine ⟨hPle.trans hEq.le, fun h => ?_⟩
   by_contra hne
-  obtain ⟨S₀, hS₀⟩ : ∃ S, P S ≠ gibbs f S := by
-    by_contra h'
-    push_neg at h'
-    exact hne (funext h')
+  obtain ⟨S₀, hS₀⟩ := Function.ne_iff.1 hne
   have hlt : ∑ S, Real.negMulLog (P S) <
       ∑ S, (-P S * Real.log (gibbs f S) + (gibbs f S - P S)) :=
     sum_lt_sum (fun S _ => negMulLog_le (P S) (gibbs f S) (hP0 S) (gibbs_pos f S))
@@ -158,7 +157,7 @@ theorem mobius_dualFun (k : ℕ) (θ : {T : Finset E // 1 ≤ T.card ∧ T.card 
 theorem dualExt_val (k : ℕ) (θ : {T : Finset E // 1 ≤ T.card ∧ T.card ≤ k} → ℝ)
     (T : {T : Finset E // 1 ≤ T.card ∧ T.card ≤ k}) : dualExt k θ (T : Finset E) = θ T := by
   unfold dualExt
-  exact dif_pos T.2
+  exact dite_eq_left T.2
 
 theorem hasOrderAtMost_dualFun (k : ℕ)
     (θ : {T : Finset E // 1 ≤ T.card ∧ T.card ≤ k} → ℝ) :
@@ -167,7 +166,7 @@ theorem hasOrderAtMost_dualFun (k : ℕ)
   rw [← mobius_dualFun]
   have hn : ¬(1 ≤ R.card ∧ R.card ≤ k) := by omega
   unfold dualExt
-  rw [dif_neg hn]
+  rw [dite_eq_right hn]
 
 theorem dualFun_empty (k : ℕ) (θ : {T : Finset E // 1 ≤ T.card ∧ T.card ≤ k} → ℝ) :
     dualFun k θ ∅ = 0 := by
@@ -175,7 +174,7 @@ theorem dualFun_empty (k : ℕ) (θ : {T : Finset E // 1 ≤ T.card ∧ T.card �
   rw [powerset_empty, sum_singleton]
   have hn : ¬(1 ≤ (∅ : Finset E).card ∧ (∅ : Finset E).card ≤ k) := by simp
   unfold dualExt
-  rw [dif_neg hn]
+  rw [dite_eq_right hn]
 
 theorem dualExt_perturb (k : ℕ) (θ : {T : Finset E // 1 ≤ T.card ∧ T.card ≤ k} → ℝ)
     (T₀ : {T : Finset E // 1 ≤ T.card ∧ T.card ≤ k}) (t : ℝ) (R : Finset E) :
@@ -183,7 +182,7 @@ theorem dualExt_perturb (k : ℕ) (θ : {T : Finset E // 1 ≤ T.card ∧ T.card
       dualExt k θ R + t * if R = (T₀ : Finset E) then 1 else 0 := by
   unfold dualExt
   by_cases h : 1 ≤ R.card ∧ R.card ≤ k
-  · rw [dif_pos h, dif_pos h]
+  · rw [dite_eq_left h, dite_eq_left h]
     beta_reduce
     by_cases hR : R = (T₀ : Finset E)
     · have h' : (⟨R, h⟩ : {T : Finset E // 1 ≤ T.card ∧ T.card ≤ k}) = T₀ := Subtype.ext hR
@@ -191,7 +190,7 @@ theorem dualExt_perturb (k : ℕ) (θ : {T : Finset E // 1 ≤ T.card ∧ T.card
     · have h' : (⟨R, h⟩ : {T : Finset E // 1 ≤ T.card ∧ T.card ≤ k}) ≠ T₀ :=
         fun h'' => hR (congrArg Subtype.val h'')
       rw [ite_eq_right h', ite_eq_right hR]
-  · rw [dif_neg h, dif_neg h]
+  · rw [dite_eq_right h, dite_eq_right h]
     have hR : R ≠ (T₀ : Finset E) := by
       intro hR
       apply h
@@ -213,10 +212,14 @@ theorem continuous_dualExt (k : ℕ) (R : Finset E) :
     Continuous (fun θ : {T : Finset E // 1 ≤ T.card ∧ T.card ≤ k} → ℝ => dualExt k θ R) := by
   by_cases h : 1 ≤ R.card ∧ R.card ≤ k
   · have h' : ∀ θ : {T : Finset E // 1 ≤ T.card ∧ T.card ≤ k} → ℝ,
-        θ ⟨R, h⟩ = dualExt k θ R := fun θ => (dif_pos h).symm
+        θ ⟨R, h⟩ = dualExt k θ R := fun θ => by
+      unfold dualExt
+      rw [dite_eq_left h]
     exact (continuous_apply _).congr h'
   · have h' : ∀ θ : {T : Finset E // 1 ≤ T.card ∧ T.card ≤ k} → ℝ,
-        (0 : ℝ) = dualExt k θ R := fun θ => (dif_neg h).symm
+        (0 : ℝ) = dualExt k θ R := fun θ => by
+      unfold dualExt
+      rw [dite_eq_right h]
     exact continuous_const.congr h'
 
 theorem continuous_dualFun (k : ℕ) (S : Finset E) :
@@ -319,21 +322,21 @@ theorem exists_dual_min (k : ℕ) (P : Finset E → ℝ) (hpos : ∀ S, 0 < P S)
           have hN' : (Fintype.card (Finset E) : ℝ) ≠ 0 := hN.ne'
           field_simp
   exact (continuous_dualObj k P).exists_forall_le
-    (tendsto_atTop_mono hcoer (tendsto_norm_cocompact_atTop.const_mul_atTop (div_pos hp hN)))
+    (Filter.tendsto_atTop_mono hcoer (tendsto_norm_cocompact_atTop.const_mul_atTop (div_pos hp hN)))
 
 theorem hasDerivAt_logSumExp (a c : Finset E → ℝ) :
     HasDerivAt (fun t => Real.log (∑ S, Real.exp (-(a S + t * c S))))
       ((∑ S, Real.exp (-(a S + 0 * c S)) * -c S) / ∑ S, Real.exp (-(a S + 0 * c S))) 0 := by
   have h1 : HasDerivAt (fun t => ∑ S, Real.exp (-(a S + t * c S)))
       (∑ S, Real.exp (-(a S + 0 * c S)) * -c S) 0 :=
-    HasDerivAt.sum (fun S _ => ((hasDerivAt_mul_const (c S)).const_add (a S)).neg.exp)
+    HasDerivAt.fun_sum (fun S _ => ((hasDerivAt_mul_const (c S)).const_add (a S)).fun_neg.exp)
   have hZ : 0 < ∑ S, Real.exp (-(a S + 0 * c S)) :=
     sum_pos (fun S _ => Real.exp_pos _) univ_nonempty
   exact h1.log hZ.ne'
 
 theorem hasDerivAt_linear (P a c : Finset E → ℝ) :
     HasDerivAt (fun t => ∑ S, P S * (a S + t * c S)) (∑ S, P S * c S) 0 :=
-  HasDerivAt.sum (fun S _ => ((hasDerivAt_mul_const (c S)).const_add (a S)).const_mul (P S))
+  HasDerivAt.fun_sum (fun S _ => ((hasDerivAt_mul_const (c S)).const_add (a S)).const_mul (P S))
 
 /-- At a minimizer of the dual objective, the Gibbs measure of `f_θ` has the marginals of `P`. -/
 theorem marginal_of_min (k : ℕ) (P : Finset E → ℝ)
@@ -347,7 +350,7 @@ theorem marginal_of_min (k : ℕ) (P : Finset E → ℝ)
         ∑ S, P S * (dualFun k θ S + t * supInd (T₀ : Finset E) S) := by
     intro t
     simp only [dualObj, partitionFunction, dualFun_perturb]
-  have hd0 := (hasDerivAt_logSumExp (dualFun k θ) (supInd (T₀ : Finset E))).add
+  have hd0 := (hasDerivAt_logSumExp (dualFun k θ) (supInd (T₀ : Finset E))).fun_add
     (hasDerivAt_linear P (dualFun k θ) (supInd (T₀ : Finset E)))
   have hd := hd0.congr_of_eventuallyEq (Filter.Eventually.of_forall hpert)
   have h0 : (fun T => θ T + (0 : ℝ) * if T = T₀ then 1 else 0) = θ :=

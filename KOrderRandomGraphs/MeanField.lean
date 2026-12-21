@@ -134,7 +134,6 @@ theorem hessian_multilinearExt_symmetric' (f : Finset E → ℝ) (μ : ℕ → �
     simp
   · intro j hj
     simp only [mem_Icc] at hj
-    dsimp only
     omega
   · intro i _
     simp only [Nat.add_sub_cancel_left]
@@ -223,17 +222,18 @@ theorem second_difference (f : Finset E → ℝ) {e e' : E} (hne : e ≠ e') (R 
         · exact hne h3.symm
         · exact he' h3
       have n3 : ¬ T ⊆ R := fun h => he (h h1)
-      rw [ite_eq_right n1, ite_eq_right n2, ite_eq_right n3, ite_eq_left ⟨h1, h2⟩]
+      rw [ite_eq_right n1, ite_eq_right n2, ite_eq_right n3,
+        ite_eq_left (show e ∈ T ∧ e' ∈ T from ⟨h1, h2⟩)]
       split_ifs <;> simp
     · have i1 : T ⊆ insert e (insert e' R) ↔ T ⊆ insert e R := by
         rw [insert_comm, subset_insert_iff_of_notMem h2]
       have i2 : T ⊆ insert e' R ↔ T ⊆ R := subset_insert_iff_of_notMem h2
-      rw [ite_eq_right (fun h => h2 h.2)]
+      rw [ite_eq_right (show ¬(e ∈ T ∧ e' ∈ T) from fun h => h2 h.2)]
       simp only [i1, i2]
       split_ifs <;> simp
   · have i1 : T ⊆ insert e (insert e' R) ↔ T ⊆ insert e' R := subset_insert_iff_of_notMem h1
     have i2 : T ⊆ insert e R ↔ T ⊆ R := subset_insert_iff_of_notMem h1
-    rw [ite_eq_right (fun h => h1 h.1)]
+    rw [ite_eq_right (show ¬(e ∈ T ∧ e' ∈ T) from fun h => h1 h.1)]
     simp only [i1, i2]
     split_ifs <;> simp
 
@@ -486,7 +486,7 @@ theorem meanFieldMap_lipschitz (f : Finset E → ℝ) (K : ℝ)
   rcases isEmpty_or_nonempty E with hE | ⟨⟨e₀⟩⟩
   · have h1 : meanFieldMap f x - meanFieldMap f y = 0 := Subsingleton.elim _ _
     have h2 : x - y = 0 := Subsingleton.elim _ _
-    rw [h1, h2, norm_zero, norm_zero, mul_zero]
+    rw [h1, h2, norm_zero, mul_zero]
   · have hK0 : 0 ≤ K := (row_nonneg f e₀).trans (hK e₀)
     rw [pi_norm_le_iff_of_nonneg (mul_nonneg (div_nonneg hK0 (by norm_num)) (norm_nonneg _))]
     intro e
@@ -518,7 +518,8 @@ theorem exists_minimizer (f : Finset E → ℝ) :
     fun_prop
   have hK : IsCompact (Set.univ.pi fun _ : E => Set.Icc (0 : ℝ) 1) :=
     isCompact_univ_pi (fun _ => isCompact_Icc)
-  obtain ⟨x, hx, hmin⟩ := hK.exists_isMinOn ⟨fun _ => 0, by simp [Set.mem_univ_pi]⟩
+  obtain ⟨x, hx, hmin⟩ := hK.exists_isMinOn
+    ⟨fun _ => 0, Set.mem_univ_pi.2 (fun _ => Set.mem_Icc.2 ⟨le_refl _, zero_le_one⟩)⟩
     hcont.continuousOn
   refine ⟨x, fun e => Set.mem_Icc.1 (Set.mem_univ_pi.1 hx e), fun y hy => ?_⟩
   exact isMinOn_iff.1 hmin y (Set.mem_univ_pi.2 (fun e => Set.mem_Icc.2 (hy e)))
@@ -563,7 +564,9 @@ theorem minimizer_interior (f : Finset E → ℝ) (z : E → ℝ) (hz : ∀ e, 0
     have hze : z e = 1 := le_antisymm (hz e).2 (not_lt.1 hcon)
     have key := freeEnergy_update_sub f z e (z e) (1 - Real.exp (-|B| - 1))
     rw [Function.update_eq_self, hB, hze] at key
-    have hle := hmin _ (update_mem_cube z hz e (by linarith) (by linarith))
+    have ht0 : 0 ≤ 1 - Real.exp (-|B| - 1) := by linarith
+    have ht1 : 1 - Real.exp (-|B| - 1) ≤ 1 := by linarith
+    have hle := hmin _ (update_mem_cube z hz e ht0 ht1)
     have hn1 : 0 ≤ Real.negMulLog (1 - Real.exp (-|B| - 1)) :=
       Real.negMulLog_nonneg (by linarith) (by linarith)
     simp only [sub_self, sub_sub_cancel, Real.negMulLog_zero, Real.negMulLog_one,
