@@ -17,7 +17,13 @@
     "KOrderRandomGraphs.mobius_ofCard",
     "KOrderRandomGraphs.hasOrderAtMost_ofCard_iff",
     "KOrderRandomGraphs.edge_covariance",
-    "KOrderRandomGraphs.conditional_odds"
+    "KOrderRandomGraphs.conditional_odds",
+    "KOrderRandomGraphs.gibbs_erdosRenyi",
+    "KOrderRandomGraphs.hasOrderAtMost_one_of_independent",
+    "KOrderRandomGraphs.edgeSymmetric_dimension",
+    "KOrderRandomGraphs.isInvariant_top_iff_mixture",
+    "KOrderRandomGraphs.gibbs_of_mixture",
+    "KOrderRandomGraphs.edge_marginal"
   ],
   "definition_names": [
     "KOrderRandomGraphs.mobius",

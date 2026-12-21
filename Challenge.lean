@@ -101,6 +101,21 @@ theorem hasOrderAtMost_one_iff_independent (f : Finset E → ℝ) (hf : f ∅ = 
                  else 1 - (1 + Real.exp (mobius f {e}))⁻¹ := by
   sorry
 
+/-- Erdős–Rényi as a Gibbs measure (Proposition 2.2): with `θ = log((1 - p)/p)`, the
+modular function `S ↦ θ |S|` gives `P(S) = p^|S| (1 - p)^(m - |S|)`. -/
+theorem gibbs_erdosRenyi (p : ℝ) (hp0 : 0 < p) (hp1 : p < 1) (S : Finset E) :
+    gibbs (fun T : Finset E => Real.log ((1 - p) / p) * T.card) S =
+      p ^ S.card * (1 - p) ^ (Fintype.card E - S.card) := by
+  sorry
+
+/-- Independent edges force order at most one (Proposition 2.2, converse in its plain
+form): if the Gibbs measure of `f` is a product of Bernoulli laws with any parameters
+`p e`, then `f` has order at most one and `p e = (1 + exp (μ {e}))⁻¹`. -/
+theorem hasOrderAtMost_one_of_independent (f : Finset E → ℝ) (p : E → ℝ)
+    (h : ∀ S : Finset E, gibbs f S = ∏ e : E, if e ∈ S then p e else 1 - p e) :
+    HasOrderAtMost f 1 ∧ ∀ e, p e = (1 + Real.exp (mobius f {e}))⁻¹ := by
+  sorry
+
 /-! ## Symmetry (Section 3) -/
 
 /-- A set function is `G`-invariant if and only if its Möbius inversion is (Lemma 3.2). -/
@@ -119,6 +134,17 @@ theorem edgeExchangeable_collapse (f : Finset E → ℝ) (hf : IsInvariant ⊤ f
     (hk : HasOrderAtMost f k) :
     ∃ μ : ℕ → ℝ, (∀ T, mobius f T = μ T.card) ∧
       ∀ S, f S = ∑ j ∈ range (k + 1), μ j * (S.card.choose j : ℝ) := by
+  sorry
+
+/-- Dimension of the fully edge-symmetric class (Lemma 3.7): for `k ≤ m`, the normalized
+`S_E`-invariant functions of order at most `k` are exactly the span of the `k` functions
+`S ↦ C(|S|, j)`, `j = 1, …, k`, and that span has dimension `k`. -/
+theorem edgeSymmetric_dimension (k : ℕ) (hk : k ≤ Fintype.card E) :
+    Module.finrank ℝ (Submodule.span ℝ (Set.range fun j : Fin k =>
+        ofCard (E := E) fun s => (s.choose ((j : ℕ) + 1) : ℝ))) = k ∧
+    ∀ f : Finset E → ℝ, (f ∅ = 0 ∧ IsInvariant ⊤ f ∧ HasOrderAtMost f k) ↔
+      f ∈ Submodule.span ℝ (Set.range fun j : Fin k =>
+        ofCard (E := E) fun s => (s.choose ((j : ℕ) + 1) : ℝ)) := by
   sorry
 
 /-- Submodularity of `f` is exactly the FKG lattice condition for its Gibbs measure
@@ -164,6 +190,24 @@ theorem mixture_representation (φ : ℕ → ℝ) (s : ℕ) (hs : s ≤ Fintype.
         gibbs (ofCard φ) S = sizeWeight (ofCard (E := E) φ) s / ((Fintype.card E).choose s : ℝ) := by
   sorry
 
+/-- Characterization of fully edge-symmetric laws (Theorem 6.2): a full-support law is
+`S_E`-invariant if and only if it is a mixture of the uniform laws on subsets of each size,
+`P(S) = w(|S|) / C(m, |S|)`. -/
+theorem isInvariant_top_iff_mixture (P : Finset E → ℝ) (hpos : ∀ S, 0 < P S) :
+    IsInvariant ⊤ P ↔
+      ∃ w : ℕ → ℝ, ∀ S : Finset E, P S = w S.card / ((Fintype.card E).choose S.card : ℝ) := by
+  sorry
+
+/-- The energy of a mixture (Theorem 6.2): for weights `w(0), …, w(m) > 0` summing to one,
+the mixture `P(S) = w(|S|) / C(m, |S|)` is the Gibbs measure of
+`φ(s) = log w(0) - log (w(s) / C(m, s))`. -/
+theorem gibbs_of_mixture (w : ℕ → ℝ) (hw : ∀ s ≤ Fintype.card E, 0 < w s)
+    (hsum : ∑ s ∈ range (Fintype.card E + 1), w s = 1) (S : Finset E) :
+    gibbs (ofCard (E := E) fun s =>
+        Real.log (w 0) - Real.log (w s / ((Fintype.card E).choose s : ℝ))) S =
+      w S.card / ((Fintype.card E).choose S.card : ℝ) := by
+  sorry
+
 /-- The Möbius coefficients of `S ↦ φ |S|` are the forward differences of `φ` at `0`
 (Theorem 6.2). -/
 theorem mobius_ofCard (φ : ℕ → ℝ) (T : Finset E) :
@@ -176,6 +220,13 @@ at most `k` in the cardinality (Theorem 6.2). -/
 theorem hasOrderAtMost_ofCard_iff (φ : ℕ → ℝ) (k : ℕ) :
     HasOrderAtMost (ofCard (E := E) φ) k ↔
       ∃ q : Polynomial ℝ, q.natDegree ≤ k ∧ ∀ s ≤ Fintype.card E, φ s = q.eval (s : ℝ) := by
+  sorry
+
+/-- Edge marginals of a fully edge-symmetric model (Proposition 6.3, item 3): every edge is
+present with probability `p̄ = E|S| / m`. -/
+theorem edge_marginal (φ : ℕ → ℝ) (e : E) :
+    expect (ofCard (E := E) φ) (fun S => if e ∈ S then 1 else 0) =
+      expect (ofCard (E := E) φ) (fun S => (S.card : ℝ)) / Fintype.card E := by
   sorry
 
 /-- The edge covariance identity (Proposition 6.3, item 3): for distinct `e, e'`,

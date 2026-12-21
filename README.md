@@ -14,22 +14,30 @@ is the edge set of the complete graph `K_n`.
 
 ## Status
 
-All sixteen statements are proved, with no `sorry` outside `Challenge.lean`. The
+All twenty-two statements are proved, with no `sorry` outside `Challenge.lean`. The
 GitHub Actions build and the Comparator check (statements against proofs) pass.
+
+Sixteen statements were part of the v1.0 release. Six more were added in December 2026
+after a re-check of v1 against the paper, to cover parts of the cited results that v1
+left out: the Erdős–Rényi form of Proposition 2.2 and its converse for any product law,
+the dimension count of Lemma 3.7, the characterization of Theorem 6.2, and the edge
+marginal of Proposition 6.3 (which the covariance identity uses).
 
 | Paper | Lean declaration |
 |---|---|
 | Möbius inversion and its uniqueness (Sec. 2.2) | `mobius_inversion`, `mobius_unique` |
 | Gibbs representation of full-support laws (Sec. 2.3) | `gibbs_representation` |
-| Order one is edge independence (Prop. 2.2) | `hasOrderAtMost_one_iff_independent` |
+| Order one is edge independence, Erdős–Rényi as a Gibbs measure (Prop. 2.2) | `hasOrderAtMost_one_iff_independent`, `gibbs_erdosRenyi`, `hasOrderAtMost_one_of_independent` |
 | Invariance of Möbius coefficients (Lemma 3.2) | `isInvariant_iff_mobius` |
 | Edge-exchangeable collapse, topological blindness (Lemma 3.7, Thm 3.8) | `edgeExchangeable_collapse`, `isInvariant_top_iff` |
+| Dimension `k` of the edge-symmetric class of order at most `k` (Lemma 3.7) | `edgeSymmetric_dimension` |
 | Symmetric submodularity criterion (Prop. 3.10) | `isSubmodular_symmetric_iff` |
 | Submodularity and FKG (Thm 3.11) | `isSubmodular_iff_fkgLattice`, `fkg_positive_association` |
 | Shapley value (Thm 5.3) | `shapley_eq_sum_mobius` |
 | Mixture of G(n, M) (Thm 6.1) | `mixture_representation` |
 | Characterization by forward differences (Thm 6.2) | `mobius_ofCard`, `hasOrderAtMost_ofCard_iff` |
-| Edge covariance identity (Prop. 6.3) | `edge_covariance` |
+| Invariant full-support laws are mixtures of G(n, M), and their energy (Thm 6.2) | `isInvariant_top_iff_mixture`, `gibbs_of_mixture` |
+| Edge marginal and edge covariance identity (Prop. 6.3) | `edge_marginal`, `edge_covariance` |
 | Conditional edge odds (Thm 6.10) | `conditional_odds` |
 
 Not formalized: the asymptotic results of Section 6 (law of large numbers, central
