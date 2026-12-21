@@ -115,7 +115,7 @@ jobs:
       - name: Report skipped documentation
         if: steps.docgen.outcome == 'failure'
         run: echo "::warning title=API documentation not built::doc-gen4 failed (usually out of memory on this runner); the Lean build and Comparator checks are separate jobs."
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: steps.docgen.outcome == 'success'
         with:
           name: api-documentation
