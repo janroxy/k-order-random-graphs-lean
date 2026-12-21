@@ -128,6 +128,7 @@ theorem sum_binomBasis_apply (k : ℕ) (c : Fin k → ℝ) (S : Finset E) :
     (∑ j, c j • binomBasis (E := E) k j) S = ∑ j, c j * (S.card.choose ((j : ℕ) + 1) : ℝ) := by
   simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, binomBasis, ofCard]
 
+omit [DecidableEq E] in
 theorem binomBasis_linearIndependent (k : ℕ) (hk : k ≤ Fintype.card E) :
     LinearIndependent ℝ (binomBasis (E := E) k) := by
   rw [Fintype.linearIndependent_iff]

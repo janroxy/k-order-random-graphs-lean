@@ -37,8 +37,9 @@ related_formalizations: []
 
 status:
   scope: >-
-    All sixteen exact finite statements of Challenge.lean are proved in
-    Solution.lean, with the proofs in the KOrderRandomGraphs library. The asymptotic results of the paper (law of large numbers, central limit
+    All twenty-two exact finite statements of Challenge.lean are proved in
+    Solution.lean, with the proofs in the KOrderRandomGraphs library (sixteen
+    from the v1.0 release, six added after a re-check against the paper). The asymptotic results of the paper (law of large numbers, central limit
     theorem, transfer principle) and the orbit counts of its Tables 2 and 3 are
     not formalized; the counts are certified by an exhaustive enumeration script
     in the paper's repository.
@@ -53,7 +54,7 @@ automation:
       framework: "Claude Code"
       tool_setup: "AI-assisted statement drafting and proof writing, checked by GitHub Actions"
       cost:
-        wall_time: "one working day (2026-12-11)"
+        wall_time: "one working day (2026-12-11), plus six statements (2026-12-21)"
         spend_usd: "subscription-based"
         hardware: "API-only"
       prompting_notes: "Statements reviewed and approved by the author before proofs"
@@ -93,6 +94,14 @@ alignment:
       lean: "KOrderRandomGraphs.hasOrderAtMost_one_iff_independent"
       module: "Challenge"
       status: "proved"
+    - source: "Paper 1, Proposition 2.2, Erdős–Rényi as a Gibbs measure"
+      lean: "KOrderRandomGraphs.gibbs_erdosRenyi"
+      module: "Challenge"
+      status: "proved"
+    - source: "Paper 1, Proposition 2.2, converse for any product law"
+      lean: "KOrderRandomGraphs.hasOrderAtMost_one_of_independent"
+      module: "Challenge"
+      status: "proved"
     - source: "Paper 1, Lemma 3.2"
       lean: "KOrderRandomGraphs.isInvariant_iff_mobius"
       module: "Challenge"
@@ -103,6 +112,10 @@ alignment:
       status: "proved"
     - source: "Paper 1, Lemma 3.7"
       lean: "KOrderRandomGraphs.edgeExchangeable_collapse"
+      module: "Challenge"
+      status: "proved"
+    - source: "Paper 1, Lemma 3.7, dimension count"
+      lean: "KOrderRandomGraphs.edgeSymmetric_dimension"
       module: "Challenge"
       status: "proved"
     - source: "Paper 1, Theorem 3.11, first part"
@@ -125,12 +138,24 @@ alignment:
       lean: "KOrderRandomGraphs.mixture_representation"
       module: "Challenge"
       status: "proved"
+    - source: "Paper 1, Theorem 6.2, characterization as mixtures of G(n, M)"
+      lean: "KOrderRandomGraphs.isInvariant_top_iff_mixture"
+      module: "Challenge"
+      status: "proved"
+    - source: "Paper 1, Theorem 6.2, energy of a mixture"
+      lean: "KOrderRandomGraphs.gibbs_of_mixture"
+      module: "Challenge"
+      status: "proved"
     - source: "Paper 1, Theorem 6.2, forward differences"
       lean: "KOrderRandomGraphs.mobius_ofCard"
       module: "Challenge"
       status: "proved"
     - source: "Paper 1, Theorem 6.2, polynomial order"
       lean: "KOrderRandomGraphs.hasOrderAtMost_ofCard_iff"
+      module: "Challenge"
+      status: "proved"
+    - source: "Paper 1, Proposition 6.3, edge marginal"
+      lean: "KOrderRandomGraphs.edge_marginal"
       module: "Challenge"
       status: "proved"
     - source: "Paper 1, Proposition 6.3, item 3"
