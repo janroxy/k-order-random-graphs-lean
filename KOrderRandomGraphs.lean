@@ -7,3 +7,4 @@ public import KOrderRandomGraphs.Symmetry
 public import KOrderRandomGraphs.Submodular
 public import KOrderRandomGraphs.Shapley
 public import KOrderRandomGraphs.Mixture
+public import KOrderRandomGraphs.V2
