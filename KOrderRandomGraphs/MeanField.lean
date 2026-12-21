@@ -88,7 +88,6 @@ theorem hessian_multilinearExt' (f : Finset E → ℝ) (x : E → ℝ) (e e' : E
   have h1 := partialDeriv_sum_prod (univ.filter (fun T : Finset E => e ∈ T)) (mobius f)
     (fun T => T \ {e}) e' x
   rw [partialDeriv_multilinearExt, h1, filter_filter]
-  beta_reduce
   split_ifs with h
   · subst h
     refine sum_eq_zero (fun T hT => ?_)
@@ -187,7 +186,6 @@ theorem abs_inv_one_add_exp_sub_le (a b : ℝ) :
   have := Convex.norm_image_sub_le_of_norm_deriv_le (fun u _ => (hd u).differentiableAt)
     (fun u _ => hb u) convex_univ (Set.mem_univ b) (Set.mem_univ a)
   rw [Real.norm_eq_abs, Real.norm_eq_abs] at this
-  beta_reduce at this
   linarith
 
 theorem gibbs_cond (f : Finset E → ℝ) (A B : Finset E) :
@@ -382,7 +380,6 @@ theorem hessian_freeEnergy_diag (f : Finset E → ℝ) (x : E → ℝ)
   have hEq : (fun t => partialDeriv e (freeEnergy f) (Function.update x e t)) =ᶠ[nhds (x e)]
       fun t => partialDeriv e (multilinearExt f) x + Real.log t - Real.log (1 - t) := by
     filter_upwards [Ioo_mem_nhds (hx e).1 (hx e).2] with t ht
-    beta_reduce
     have hu : Function.update x e t e = t := Function.update_self e t x
     rw [partialDeriv_freeEnergy f (Function.update x e t) e (by rw [hu]; exact ht.1)
       (by rw [hu]; exact ht.2), hu, partialDeriv_multilinearExt_update]
@@ -434,6 +431,7 @@ theorem four_le_inv_add_inv {a : ℝ} (h0 : 0 < a) (h1 : a < 1) : 4 ≤ a⁻¹ +
 
 /-! ### The mean-field map -/
 
+omit [Fintype E] in
 theorem abs_prod_sub_prod_le (U : Finset E) (x y : E → ℝ) (hx : ∀ e, 0 ≤ x e ∧ x e ≤ 1)
     (hy : ∀ e, 0 ≤ y e ∧ y e ≤ 1) :
     |∏ g ∈ U, x g - ∏ g ∈ U, y g| ≤ ∑ g ∈ U, |x g - y g| := by

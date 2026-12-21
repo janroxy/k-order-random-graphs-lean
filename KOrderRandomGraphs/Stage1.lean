@@ -63,16 +63,19 @@ theorem sum_filter_mem_card (e : E) (g : ℕ → ℝ) :
 
 /-! ### Proposition 3.3 -/
 
+omit [Fintype E] [DecidableEq E] in
 theorem isInvariant_of_le' {G G' : Subgroup (Equiv.Perm E)} (h : G ≤ G') (f : Finset E → ℝ)
     (hf : IsInvariant G' f) : IsInvariant G f :=
   fun σ hσ S => hf σ (h hσ) S
 
+omit [Fintype E] [DecidableEq E] in
 theorem permSet_permSet (σ τ : Equiv.Perm E) (T : Finset E) :
     permSet σ (permSet τ T) = permSet (σ * τ) T := by
   unfold permSet
   rw [map_map]
   congr 1
 
+omit [Fintype E] [DecidableEq E] in
 theorem permSet_one (T : Finset E) : permSet 1 T = T := by
   ext x
   simp [permSet, Equiv.Perm.one_symm]
@@ -85,6 +88,7 @@ theorem permSet_permSet_inv (σ : Equiv.Perm E) (S : Finset E) :
     permSet σ (permSet σ⁻¹ S) = S := by
   rw [permSet_permSet, mul_inv_cancel, permSet_one]
 
+omit [Fintype E] [DecidableEq E] in
 theorem permSet_subset_permSet (σ : Equiv.Perm E) {A B : Finset E} :
     permSet σ A ⊆ permSet σ B ↔ A ⊆ B := by
   unfold permSet
@@ -162,6 +166,7 @@ theorem orbitCount_permSet {G : Subgroup (Equiv.Perm E)} {k : ℕ} {O : Finset (
   · intro T _
     exact permSet_inv_permSet σ T
 
+omit [Fintype E] in
 theorem orbitCount_eq_sum (O : Finset (Finset E)) (S : Finset E) :
     orbitCount O S = ∑ R ∈ S.powerset, if R ∈ O then (1 : ℝ) else 0 := by
   unfold orbitCount
@@ -176,6 +181,7 @@ theorem mobius_orbitCount (O : Finset (Finset E)) (T : Finset E) :
   (congrFun (mobius_unique' (orbitCount O) (fun R => if R ∈ O then (1 : ℝ) else 0)
     (orbitCount_eq_sum O)) T).symm
 
+omit [Fintype E] [DecidableEq E] in
 theorem mobius_sum_smul {ι : Type*} (s : Finset ι) (c : ι → ℝ) (v : ι → Finset E → ℝ)
     (T : Finset E) : mobius (∑ i ∈ s, c i • v i) T = ∑ i ∈ s, c i * mobius (v i) T := by
   unfold mobius
@@ -183,6 +189,7 @@ theorem mobius_sum_smul {ι : Type*} (s : Finset ι) (c : ι → ℝ) (v : ι �
   rw [sum_comm]
   exact sum_congr rfl (fun i _ => sum_congr rfl (fun R _ => by ring))
 
+omit [Fintype E] [DecidableEq E] in
 theorem mobius_zero (T : Finset E) : mobius (0 : Finset E → ℝ) T = 0 := by
   simp [mobius]
 
@@ -312,7 +319,6 @@ theorem sum_interaction' (f : Finset E → ℝ) (e : E) :
   rw [sum_comm' (s := univ.erase e) (t := fun e' => univ.filter (fun T => e ∈ T ∧ e' ∈ T))
     (s' := fun T => T.erase e) (t' := univ.filter (fun T => e ∈ T))
     (fun e' T => by simp only [mem_erase, mem_univ, and_true, mem_filter, true_and]; tauto)]
-  beta_reduce
   refine sum_congr rfl (fun T hT => ?_)
   have he : e ∈ T := (mem_filter.1 hT).2
   rw [sum_const, card_erase_of_mem he, nsmul_eq_mul, Nat.cast_sub (one_le_card.2 ⟨e, he⟩),
