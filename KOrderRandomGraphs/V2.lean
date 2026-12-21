@@ -1,6 +1,7 @@
 module
 
 public import KOrderRandomGraphs.Mixture
+public import KOrderRandomGraphs.Shapley
 public import Mathlib.Algebra.BigOperators.Pi
 public import Mathlib.Data.Fintype.BigOperators
 public import Mathlib.LinearAlgebra.Dimension.Constructions
@@ -40,6 +41,7 @@ theorem gibbs_erdosRenyi' (p : ℝ) (hp0 : 0 < p) (hp1 : p < 1) (S : Finset E) :
   rw [prod_ite, prod_const, prod_const, filter_mem_eq_inter, univ_inter, filter_notMem_eq_sdiff,
     card_sdiff_of_subset (subset_univ S), card_univ]
 
+omit [DecidableEq E] in
 /-- Shifting a set function by a constant does not change its Gibbs measure. -/
 theorem gibbs_sub_const (f : Finset E → ℝ) (c : ℝ) (S : Finset E) :
     gibbs (fun T => f T - c) S = gibbs f S := by
@@ -61,7 +63,7 @@ theorem mobius_sub_const (f : Finset E → ℝ) (c : ℝ) (T : Finset E) :
         mobius f R - if R = ∅ then c else 0 := by
       intro R
       by_cases hR : R = ∅ <;> simp [hR]
-    simp only [hpt, sum_sub_distrib, sum_ite_eq', sum_ite_eq, empty_mem_powerset, ↓reduceIte,
+    simp only [hpt, sum_sub_distrib, sum_ite_eq', empty_mem_powerset, ↓reduceIte,
       ← mobius_inversion' f S]
   exact (congrFun (mobius_unique' (fun R => f R - c)
     (fun R => if R = ∅ then mobius f ∅ - c else mobius f R) hsum) T).symm
@@ -83,10 +85,10 @@ theorem hasOrderAtMost_one_of_independent' (f : Finset E → ℝ) (p : E → ℝ
     have h1 : gibbs f {e} = p e * ∏ x ∈ univ.erase e, (1 - p x) := by
       rw [h {e}, ← mul_prod_erase univ
         (fun x => if x ∈ ({e} : Finset E) then p x else 1 - p x) (mem_univ e),
-        if_pos (mem_singleton_self e)]
+        ite_eq_left (mem_singleton_self e)]
       congr 1
       refine prod_congr rfl (fun x hx => ?_)
-      rw [if_neg (show x ∉ ({e} : Finset E) from
+      rw [ite_eq_right (show x ∉ ({e} : Finset E) from
         fun hx' => ne_of_mem_erase hx (mem_singleton.1 hx'))]
     have hne : p e * ∏ x ∈ univ.erase e, (1 - p x) ≠ 0 := by
       rw [← h1]
@@ -105,14 +107,14 @@ theorem hasOrderAtMost_one_of_independent' (f : Finset E → ℝ) (p : E → ℝ
     rw [hgg S, h S]
     refine prod_congr rfl (fun e _ => ?_)
     have hme : mobius (fun T => f T - f ∅) {e} = mobius f {e} := by
-      rw [mobius_sub_const, if_neg (singleton_ne_empty e)]
+      rw [mobius_sub_const, ite_eq_right (singleton_ne_empty e)]
     rw [hme, ← hp e]
   intro T hT
   have hT0 : T ≠ ∅ := by
     rintro rfl
     simp at hT
   have := hg1 T hT
-  rw [mobius_sub_const, if_neg hT0] at this
+  rw [mobius_sub_const, ite_eq_right hT0] at this
   exact this
 
 /-! ### Lemma 3.7: dimension of the fully edge-symmetric class -/
@@ -121,6 +123,7 @@ theorem hasOrderAtMost_one_of_independent' (f : Finset E → ℝ) (p : E → ℝ
 noncomputable def binomBasis (k : ℕ) (j : Fin k) : Finset E → ℝ :=
   ofCard fun s => (s.choose ((j : ℕ) + 1) : ℝ)
 
+omit [Fintype E] [DecidableEq E] in
 theorem sum_binomBasis_apply (k : ℕ) (c : Fin k → ℝ) (S : Finset E) :
     (∑ j, c j • binomBasis (E := E) k j) S = ∑ j, c j * (S.card.choose ((j : ℕ) + 1) : ℝ) := by
   simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, binomBasis, ofCard]
@@ -172,7 +175,8 @@ theorem mem_span_binomBasis_iff (k : ℕ) (f : Finset E → ℝ) :
       funext S
       exact sum_binomBasis_apply k c S
     rw [hfψ]
-    refine ⟨?_, (isInvariant_top_iff' _).2 ⟨_, fun S => rfl⟩, ?_⟩
+    refine ⟨?_, (isInvariant_top_iff' _).2
+      ⟨fun s => ∑ j : Fin k, c j * (s.choose ((j : ℕ) + 1) : ℝ), fun S => rfl⟩, ?_⟩
     · show ∑ j : Fin k, c j * (((∅ : Finset E).card).choose ((j : ℕ) + 1) : ℝ) = 0
       rw [card_empty]
       refine sum_eq_zero (fun j _ => ?_)
