@@ -28,11 +28,9 @@ theorem sum_superset_eq (A : Finset E) (h : Finset E → ℝ) :
     ∑ T ∈ univ.filter (fun T => A ⊆ T), h T = ∑ R ∈ (univ \ A).powerset, h (A ∪ R) := by
   refine sum_nbij' (fun T => T \ A) (fun R => A ∪ R) ?_ ?_ ?_ ?_ ?_
   · intro T _
-    dsimp only
     rw [mem_powerset]
     exact sdiff_subset_sdiff (subset_univ T) (subset_refl A)
   · intro R _
-    dsimp only
     rw [mem_filter]
     exact ⟨mem_univ _, subset_union_left⟩
   · intro T hT
@@ -40,7 +38,6 @@ theorem sum_superset_eq (A : Finset E) (h : Finset E → ℝ) :
   · intro R hR
     exact union_sdiff_cancel_left (disjoint_sdiff.mono_right (mem_powerset.1 hR))
   · intro T hT
-    dsimp only
     rw [union_sdiff_of_subset (mem_filter.1 hT).2]
 
 theorem sum_superset_card (A : Finset E) (g : ℕ → ℝ) :
@@ -75,12 +72,10 @@ theorem permSet_permSet (σ τ : Equiv.Perm E) (T : Finset E) :
   unfold permSet
   rw [map_map]
   congr 1
-  ext x
-  simp [Equiv.Perm.mul_apply]
 
 theorem permSet_one (T : Finset E) : permSet 1 T = T := by
   ext x
-  simp [permSet]
+  simp [permSet, Equiv.Perm.one_symm]
 
 theorem permSet_inv_permSet (σ : Equiv.Perm E) (S : Finset E) :
     permSet σ⁻¹ (permSet σ S) = S := by
@@ -97,6 +92,7 @@ theorem permSet_subset_permSet (σ : Equiv.Perm E) {A B : Finset E} :
 
 theorem mem_orbit {G : Subgroup (Equiv.Perm E)} {T U : Finset E} :
     U ∈ orbit G T ↔ ∃ σ ∈ G, permSet σ T = U := by
+  classical
   unfold orbit
   rw [mem_filter]
   simp only [mem_univ, true_and]
@@ -154,12 +150,12 @@ theorem orbitCount_permSet {G : Subgroup (Equiv.Perm E)} {k : ℕ} {O : Finset (
   congr 1
   refine card_nbij' (permSet σ⁻¹) (permSet σ) ?_ ?_ ?_ ?_
   · intro T hT
-    simp only [coe_filter, Set.mem_setOf_eq] at hT ⊢
+    simp only [coe_filter, Set.mem_ofPred_eq] at hT ⊢
     refine ⟨permSet_mem_orbit hT.1 (G.inv_mem hσ), ?_⟩
     rw [← permSet_inv_permSet σ S, permSet_subset_permSet]
     exact hT.2
   · intro T hT
-    simp only [coe_filter, Set.mem_setOf_eq] at hT ⊢
+    simp only [coe_filter, Set.mem_ofPred_eq] at hT ⊢
     exact ⟨permSet_mem_orbit hT.1 hσ, (permSet_subset_permSet σ).2 hT.2⟩
   · intro T _
     exact permSet_permSet_inv σ T
@@ -363,11 +359,12 @@ theorem interaction_le' (f : Finset E → ℝ) (n : ℕ) (hn : 2 * Fintype.card 
         ≤ ((n : ℝ) ^ 2 / 2) ^ (l + 1) / ((l + 1)! : ℝ) *
           (((l : ℝ) + 1) * (C / ((n : ℝ) ^ 2) ^ (l + 1))) := by gcongr
       _ = C / 2 * ((1 / 2) ^ l / (l ! : ℝ)) := by
-          rw [hfact, div_pow]
+          rw [hfact]
+          simp only [div_pow, one_pow]
           field_simp
           ring
-  calc ∑ T ∈ univ.filter (fun T => e ∈ T), ((T.card : ℝ) - 1) * |mobius f T|
-      ≤ ∑ T ∈ univ.filter (fun T => e ∈ T),
+  calc ∑ T ∈ univ.filter (fun T : Finset E => e ∈ T), ((T.card : ℝ) - 1) * |mobius f T|
+      ≤ ∑ T ∈ univ.filter (fun T : Finset E => e ∈ T),
           ((T.card : ℝ) - 1) * (C / (n : ℝ) ^ (2 * (T.card - 1))) := by
         refine sum_le_sum (fun T hT => ?_)
         have he : e ∈ T := (mem_filter.1 hT).2
@@ -424,7 +421,6 @@ theorem shapley_symmetric' (f : Finset E → ℝ) (μ : ℕ → ℝ) (hμ : ∀ 
     simp
   · intro j hj
     simp only [mem_Icc] at hj
-    dsimp only
     omega
   · intro i _
     simp only [Nat.add_sub_cancel_left]
