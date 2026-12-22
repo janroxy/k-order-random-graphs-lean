@@ -7,6 +7,8 @@ public import Mathlib.Algebra.Group.Subgroup.Basic
 public import Mathlib.Data.Nat.Choose.Sum
 public import Mathlib.Algebra.BigOperators.Field
 public import Mathlib.Logic.Equiv.Fintype
+public import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
+public import Mathlib.Analysis.Calculus.Deriv.Basic
 
 public section
 
@@ -76,5 +78,41 @@ of the marginal contribution of `e` to the set of its predecessors. -/
 /-- The expectation of `g(S)` under the Gibbs measure of `f`. -/
 @[expose] noncomputable def expect (f : Finset E → ℝ) (g : Finset E → ℝ) : ℝ :=
   ∑ S : Finset E, gibbs f S * g S
+
+open Classical in
+/-- The orbit of a subset `T` under a group `G` of permutations of `E`. -/
+@[expose] noncomputable def orbit (G : Subgroup (Equiv.Perm E)) (T : Finset E) :
+    Finset (Finset E) :=
+  univ.filter fun T' => ∃ σ ∈ G, permSet σ T = T'
+
+/-- The `G`-orbits of the subsets of `E` with between `1` and `k` elements (the paper's
+`Ω_1(G) ∪ ⋯ ∪ Ω_k(G)`). -/
+@[expose] noncomputable def orbitsUpTo (G : Subgroup (Equiv.Perm E)) (k : ℕ) :
+    Finset (Finset (Finset E)) :=
+  (univ.filter fun T : Finset E => 1 ≤ T.card ∧ T.card ≤ k).image (orbit G)
+
+/-- The orbit count `N_O(S)`: the number of members of `O` contained in `S`. -/
+@[expose] def orbitCount (O : Finset (Finset E)) (S : Finset E) : ℝ :=
+  ((O.filter fun T => T ⊆ S).card : ℝ)
+
+/-- The multilinear extension of `f` (the paper's Definition 5.1): the expected value of
+`f(S)` when each `e` is in `S` independently with probability `x e`. -/
+@[expose] noncomputable def multilinearExt (f : Finset E → ℝ) (x : E → ℝ) : ℝ :=
+  ∑ S : Finset E, ((∏ e ∈ S, x e) * ∏ e ∈ univ \ S, (1 - x e)) * f S
+
+/-- The partial derivative of `F` in the coordinate `e` at the point `x`. -/
+@[expose] noncomputable def partialDeriv (e : E) (F : (E → ℝ) → ℝ) (x : E → ℝ) : ℝ :=
+  deriv (fun t => F (Function.update x e t)) (x e)
+
+/-- The mean-field free energy (the paper's Section 4.2):
+`Φ(x) = F(x) + ∑_e (x_e log x_e + (1 - x_e) log (1 - x_e))`, with `F` the multilinear
+extension of `f`. -/
+@[expose] noncomputable def freeEnergy (f : Finset E → ℝ) (x : E → ℝ) : ℝ :=
+  multilinearExt f x - ∑ e, (Real.negMulLog (x e) + Real.negMulLog (1 - x e))
+
+/-- The mean-field map `G(x)_e = ℓ(-∂F/∂x_e (x))`, with `ℓ(t) = (1 + e^{-t})⁻¹`
+(the paper's Proposition 4.3). -/
+@[expose] noncomputable def meanFieldMap (f : Finset E → ℝ) (x : E → ℝ) : E → ℝ :=
+  fun e => (1 + Real.exp (partialDeriv e (multilinearExt f) x))⁻¹
 
 end KOrderRandomGraphs

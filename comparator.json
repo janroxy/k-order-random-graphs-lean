@@ -23,7 +23,23 @@
     "KOrderRandomGraphs.edgeSymmetric_dimension",
     "KOrderRandomGraphs.isInvariant_top_iff_mixture",
     "KOrderRandomGraphs.gibbs_of_mixture",
-    "KOrderRandomGraphs.edge_marginal"
+    "KOrderRandomGraphs.edge_marginal",
+    "KOrderRandomGraphs.invariant_dimension",
+    "KOrderRandomGraphs.isInvariant_of_le",
+    "KOrderRandomGraphs.maxEntropy_gibbs",
+    "KOrderRandomGraphs.maxEntropy_exists",
+    "KOrderRandomGraphs.meanField_convexity",
+    "KOrderRandomGraphs.sum_interaction",
+    "KOrderRandomGraphs.dobrushin_meanField",
+    "KOrderRandomGraphs.dobrushin_condition",
+    "KOrderRandomGraphs.interaction_le",
+    "KOrderRandomGraphs.shapley_of_transitive",
+    "KOrderRandomGraphs.shapley_symmetric",
+    "KOrderRandomGraphs.multilinearExt_eq_sum_mobius",
+    "KOrderRandomGraphs.hessian_multilinearExt",
+    "KOrderRandomGraphs.hessian_multilinearExt_symmetric",
+    "KOrderRandomGraphs.spectral_curvature",
+    "KOrderRandomGraphs.partitionFunction_symmetric"
   ],
   "definition_names": [
     "KOrderRandomGraphs.mobius",
@@ -37,7 +53,14 @@
     "KOrderRandomGraphs.shapley",
     "KOrderRandomGraphs.ofCard",
     "KOrderRandomGraphs.sizeWeight",
-    "KOrderRandomGraphs.expect"
+    "KOrderRandomGraphs.expect",
+    "KOrderRandomGraphs.orbit",
+    "KOrderRandomGraphs.orbitsUpTo",
+    "KOrderRandomGraphs.orbitCount",
+    "KOrderRandomGraphs.multilinearExt",
+    "KOrderRandomGraphs.partialDeriv",
+    "KOrderRandomGraphs.freeEnergy",
+    "KOrderRandomGraphs.meanFieldMap"
   ],
   "permitted_axioms": [
     "propext",
