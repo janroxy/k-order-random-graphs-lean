@@ -48,7 +48,7 @@ than `k` elements (the paper's Section 3.1). -/
   S.map σ.toEmbedding
 
 /-- `f` is invariant under a group `G` of permutations of `E`. With `E` the edges of `K_n`,
-`G = ⊤` is full edge-exchangeability and the image of `S_n` is vertex symmetry. -/
+`G = ⊤` is full edge symmetry and the image of `S_n` is vertex symmetry. -/
 @[expose] def IsInvariant (G : Subgroup (Equiv.Perm E)) (f : Finset E → ℝ) : Prop :=
   ∀ σ ∈ G, ∀ S : Finset E, f (permSet σ S) = f S
 

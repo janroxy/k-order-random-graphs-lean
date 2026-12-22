@@ -9,7 +9,7 @@ public import Mathlib.Algebra.Polynomial.BigOperators
 public section
 
 /-!
-# Edge-exchangeable models: mixtures of `G(n, M)`
+# Fully edge-symmetric models: mixtures of `G(n, M)`
 -/
 
 namespace KOrderRandomGraphs

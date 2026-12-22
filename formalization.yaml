@@ -9,9 +9,9 @@ project:
     the order of their Möbius inversion. Covers Möbius inversion and the Gibbs
     representation of full-support laws, order one as edge independence,
     invariance of Möbius coefficients under permutation groups, the
-    edge-exchangeable collapse, submodularity as the FKG lattice condition, the
+    fully edge-symmetric collapse, submodularity as the FKG lattice condition, the
     Shapley value as a sum of Möbius coefficients, conditional edge odds, and the
-    exact theory of edge-exchangeable models as mixtures of G(n, M).
+    exact theory of fully edge-symmetric models as mixtures of G(n, M).
   authors:
     - "Giovanni Rossi"
   license: "Apache-2.0"
@@ -43,8 +43,9 @@ status:
     sixteen more covering Sections 3 to 6: invariant model classes, maximum
     entropy, the mean-field free energy, weak coupling, the Hessian of the
     multilinear extension, symmetric Shapley values and the exact partition
-    function; Proposition 4.3 and Corollary 4.4 are numbered as in the
-    forthcoming Version 2 of the paper). The asymptotic results of the paper (law of large numbers, central limit
+    function). Section and theorem numbers refer to Version 2 of the paper (in
+    preparation), which adds Proposition 4.3 and Corollary 4.4 and renumbers
+    Theorem 6.10 of Version 1 as Theorem 6.11. The asymptotic results of the paper (law of large numbers, central limit
     theorem, transfer principle) and the orbit counts of its Tables 2 and 3 are
     not formalized; the counts are certified by an exhaustive enumeration script
     in the paper's repository.
@@ -155,19 +156,19 @@ alignment:
       lean: "KOrderRandomGraphs.meanField_convexity"
       module: "Challenge"
       status: "proved"
-    - source: "Paper 1 (Version 2), Section 4.2, interaction row sums"
+    - source: "Paper 1, Section 4.2, interaction row sums"
       lean: "KOrderRandomGraphs.sum_interaction"
       module: "Challenge"
       status: "proved"
-    - source: "Paper 1 (Version 2), Proposition 4.3, item 1"
+    - source: "Paper 1, Proposition 4.3, item 1"
       lean: "KOrderRandomGraphs.dobrushin_meanField"
       module: "Challenge"
       status: "proved"
-    - source: "Paper 1 (Version 2), Proposition 4.3, item 2"
+    - source: "Paper 1, Proposition 4.3, item 2"
       lean: "KOrderRandomGraphs.dobrushin_condition"
       module: "Challenge"
       status: "proved"
-    - source: "Paper 1 (Version 2), Corollary 4.4, item 1"
+    - source: "Paper 1, Corollary 4.4, item 1"
       lean: "KOrderRandomGraphs.interaction_le"
       module: "Challenge"
       status: "proved"
@@ -231,7 +232,7 @@ alignment:
       lean: "KOrderRandomGraphs.edge_covariance"
       module: "Challenge"
       status: "proved"
-    - source: "Paper 1, Theorem 6.10"
+    - source: "Paper 1, Theorem 6.11"
       lean: "KOrderRandomGraphs.conditional_odds"
       module: "Challenge"
       status: "proved"
