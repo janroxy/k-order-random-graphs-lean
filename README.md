@@ -26,8 +26,12 @@ marginal of Proposition 6.3 (which the covariance identity uses).
 Sixteen further statements cover the remaining exact finite results of Sections 3 to 6:
 the dimension of an invariant model class, maximum entropy, the mean-field free energy,
 weak coupling, the Hessian of the multilinear extension, Shapley values under symmetry,
-and the exact partition function. Proposition 4.3 and Corollary 4.4 are new in the
-forthcoming Version 2 of the paper; the other numbers are the same in Versions 1 and 2.
+and the exact partition function.
+
+Numbers refer to Version 2 of the paper (in preparation). Version 1 has no Proposition 4.3
+or Corollary 4.4, and its Theorem 6.10 is Theorem 6.11 in Version 2; the other numbers
+used here are the same in both versions. Version 2 calls the edge-exchangeable models of
+Version 1 *fully edge-symmetric*; the Lean names keep the old wording.
 
 | Paper | Lean declaration |
 |---|---|
@@ -35,7 +39,7 @@ forthcoming Version 2 of the paper; the other numbers are the same in Versions 1
 | Gibbs representation of full-support laws (Sec. 2.3) | `gibbs_representation` |
 | Order one is edge independence, Erdős–Rényi as a Gibbs measure (Prop. 2.2) | `hasOrderAtMost_one_iff_independent`, `gibbs_erdosRenyi`, `hasOrderAtMost_one_of_independent` |
 | Invariance of Möbius coefficients (Lemma 3.2) | `isInvariant_iff_mobius` |
-| Edge-exchangeable collapse, topological blindness (Lemma 3.7, Thm 3.8) | `edgeExchangeable_collapse`, `isInvariant_top_iff` |
+| Fully edge-symmetric support collapse, topological blindness (Lemma 3.7, Thm 3.8) | `edgeExchangeable_collapse`, `isInvariant_top_iff` |
 | Orbit counts are a basis of each invariant model class; nested groups give nested classes (Prop. 3.3) | `invariant_dimension`, `isInvariant_of_le` |
 | Dimension `k` of the edge-symmetric class of order at most `k` (Lemma 3.7) | `edgeSymmetric_dimension` |
 | Symmetric submodularity criterion (Prop. 3.10) | `isSubmodular_symmetric_iff` |
@@ -54,7 +58,7 @@ forthcoming Version 2 of the paper; the other numbers are the same in Versions 1
 | Characterization by forward differences (Thm 6.2) | `mobius_ofCard`, `hasOrderAtMost_ofCard_iff` |
 | Invariant full-support laws are mixtures of G(n, M), and their energy (Thm 6.2) | `isInvariant_top_iff_mixture`, `gibbs_of_mixture` |
 | Edge marginal and edge covariance identity (Prop. 6.3) | `edge_marginal`, `edge_covariance` |
-| Conditional edge odds (Thm 6.10) | `conditional_odds` |
+| Conditional edge odds (Thm 6.11) | `conditional_odds` |
 
 Not formalized: the asymptotic results of Section 6 (law of large numbers, central
 limit theorem, transfer principle), which have full proofs in the paper, and the

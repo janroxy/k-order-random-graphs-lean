@@ -87,13 +87,13 @@ theorem isInvariant_of_le {G G' : Subgroup (Equiv.Perm E)} (h : G ≤ G') (f : F
     (hf : IsInvariant G' f) : IsInvariant G f := by
   exact isInvariant_of_le' h f hf
 
-/-- Full edge-exchangeability means dependence on the cardinality only (Theorem 3.8). -/
+/-- Full edge symmetry means dependence on the cardinality only (Theorem 3.8). -/
 theorem isInvariant_top_iff (f : Finset E → ℝ) :
     IsInvariant ⊤ f ↔ ∃ φ : ℕ → ℝ, ∀ S, f S = φ S.card := by
   exact isInvariant_top_iff' f
 
-/-- Edge-exchangeable collapse (Lemma 3.7): the Möbius coefficients depend only on `|T|`,
-and an edge-exchangeable function of order at most `k` is `∑_j μ_j C(|S|, j)`. -/
+/-- Fully edge-symmetric support collapse (Lemma 3.7): the Möbius coefficients depend only on
+`|T|`, and a fully edge-symmetric function of order at most `k` is `∑_j μ_j C(|S|, j)`. -/
 theorem edgeExchangeable_collapse (f : Finset E → ℝ) (hf : IsInvariant ⊤ f) (k : ℕ)
     (hk : HasOrderAtMost f k) :
     ∃ μ : ℕ → ℝ, (∀ T, mobius f T = μ T.card) ∧
@@ -299,7 +299,7 @@ theorem spectral_curvature (f : Finset E → ℝ) (μ : ℕ → ℝ) (hμ : ∀ 
             μ j * ((Fintype.card E - 2).choose (j - 2) : ℝ) * p ^ (j - 2)) * v e) := by
   exact spectral_curvature' f μ hμ p e v
 
-/-! ## Edge-exchangeable models and conditional odds (Section 6) -/
+/-! ## Fully edge-symmetric models and conditional odds (Section 6) -/
 
 /-- Mixture representation (Theorem 6.1): for `f = φ(|S|)`, the probability of size `s`
 is `C(m, s) exp(-φ s) / ∑_t C(m, t) exp(-φ t)`, and every subset of size `s` has the same
@@ -346,7 +346,7 @@ theorem mobius_ofCard (φ : ℕ → ℝ) (T : Finset E) :
       ∑ i ∈ range (T.card + 1), (-1 : ℝ) ^ (T.card - i) * (T.card.choose i : ℝ) * φ i := by
   exact mobius_ofCard' φ T
 
-/-- An edge-exchangeable function has order at most `k` iff it is a polynomial of degree
+/-- A fully edge-symmetric function has order at most `k` iff it is a polynomial of degree
 at most `k` in the cardinality (Theorem 6.2). -/
 theorem hasOrderAtMost_ofCard_iff (φ : ℕ → ℝ) (k : ℕ) :
     HasOrderAtMost (ofCard (E := E) φ) k ↔
@@ -372,7 +372,7 @@ theorem edge_covariance (φ : ℕ → ℝ) (e e' : E) (hne : e ≠ e') :
       (var - m * pbar * (1 - pbar)) / (m * (m - 1)) := by
   exact edge_covariance' φ e e' hne
 
-/-- Conditional edge odds (Theorem 6.10): adding `e ∉ S` multiplies the probability by
+/-- Conditional edge odds (Theorem 6.11): adding `e ∉ S` multiplies the probability by
 `exp(-∑_{R ⊆ S} μ(R ∪ {e}))`. -/
 theorem conditional_odds (f : Finset E → ℝ) (e : E) (S : Finset E) (he : e ∉ S) :
     gibbs f (insert e S) / gibbs f S =
